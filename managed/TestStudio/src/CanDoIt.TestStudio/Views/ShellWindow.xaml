@@ -1,0 +1,385 @@
+<Window x:Class="CanDoIt.TestStudio.Views.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:ad="https://github.com/Dirkster99/AvalonDock"
+        xmlns:vm="clr-namespace:CanDoIt.TestStudio.ViewModels.Shell;assembly=CanDoIt.TestStudio.ViewModels"
+        Title="{Binding Title}"
+        Height="760" Width="1240"
+        MinHeight="480" MinWidth="800"
+        WindowStyle="None"
+        Background="{DynamicResource surface.editor}"
+        Foreground="{DynamicResource text.primary}"
+        FontFamily="{StaticResource font.ui}"
+        FontSize="{StaticResource font.size.sm}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+
+    <!--
+      PROFESSIONAL SHELL CHROME. WindowStyle=None + WindowChrome replace the OS title bar
+      with a custom, branded one, which is the single largest step from "WPF demo" to
+      "commercial IDE". Everything is token-driven and theme-aware.
+
+      Architecture is untouched: DataContext is still the injected ShellViewModel, commands
+      still come from the registry, and the only code-behind added is the standard
+      WindowChrome caption/resize glue - a view concern with no ViewModel counterpart.
+    -->
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="34"
+                            ResizeBorderThickness="6"
+                            CornerRadius="0"
+                            GlassFrameThickness="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Flat command-bar menu. Restyles Menu/MenuItem so the top row reads as modern
+             command-group buttons, not a classic Windows menu bar. Top-level headers get a
+             button-like hover; sub-items and the popup are themed to match. -->
+        <Style x:Key="CommandMenu" TargetType="Menu">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style x:Key="CommandMenuItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                    CornerRadius="3" SnapsToDevicePixels="True">
+                                <ContentPresenter ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"
+                                                  Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <!-- Sub-item popup. Themed surface.raised with a subtle border. -->
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True"
+                                   Placement="Bottom" IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                   Focusable="False" PopupAnimation="None">
+                                <Border Background="{DynamicResource surface.raised}"
+                                        BorderBrush="{DynamicResource border.strong}"
+                                        BorderThickness="1" Padding="4"
+                                        MinWidth="200" Margin="0,2,0,0">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource hover.bg}"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource selection.active}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource text.disabled}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sub-menu items: COLOURS ONLY, no custom ControlTemplate.
+
+             A replacement template here previously broke the View menu outright: MenuItem's
+             default template supplies the check-mark visual, the nested submenu Popup and the
+             gesture column. Without it, checkable pane entries showed no tick and nested
+             submenus (Workspace, Open Recent) could not open at all - the items looked dead.
+             Same lesson as the AvalonDock pane style: do not replace a template that carries
+             behaviour. Restyle via setters and let the framework template stand. -->
+        <Style x:Key="CommandMenuSubItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="{DynamicResource text.muted}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Separator inside themed popups. -->
+        <Style x:Key="CommandMenuSeparator" TargetType="Separator">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="6,4"/>
+            <Setter Property="Background" Value="{DynamicResource border.subtle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{DynamicResource border.subtle}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Root border: its margin is adjusted in code-behind when maximized, the standard
+         WindowChrome fix so a maximized window does not spill under the taskbar. -->
+    <Border x:Name="RootBorder" Background="{DynamicResource surface.editor}">
+        <DockPanel LastChildFill="True">
+
+            <!-- ============ Title bar (draggable caption) ============ -->
+            <Grid DockPanel.Dock="Top" Height="34" Background="{DynamicResource surface.chrome}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>   <!-- brand -->
+                    <ColumnDefinition Width="Auto"/>   <!-- command menu -->
+                    <ColumnDefinition Width="*"/>      <!-- drag spacer -->
+                    <ColumnDefinition Width="Auto"/>   <!-- theme toggle -->
+                    <ColumnDefinition Width="Auto"/>   <!-- caption buttons -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Branding: a brand-coloured mark + wordmark. The application's identity,
+                     first thing the eye lands on (Stage 5.1 product identity). -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="10,0,4,0">
+                    <Border Width="18" Height="18" CornerRadius="4"
+                            Background="{DynamicResource brand.primary}">
+                        <Path Width="11" Height="11" Style="{DynamicResource IconPath}"
+                              Stroke="{DynamicResource text.inverse}" StrokeThickness="1.8"
+                              Data="{DynamicResource icon.results}"/>
+                    </Border>
+                    <TextBlock Text="CanDoIt" Margin="8,0,2,0" VerticalAlignment="Center"
+                               FontWeight="{DynamicResource font.weight.semibold}"
+                               Foreground="{DynamicResource text.primary}"/>
+                    <TextBlock Text="Test Studio" VerticalAlignment="Center"
+                               Foreground="{DynamicResource text.secondary}"/>
+                </StackPanel>
+
+                <!-- Command groups. Menu is hit-test-visible so it works in the caption. -->
+                <Menu Grid.Column="1" Style="{StaticResource CommandMenu}"
+                      VerticalAlignment="Center" Margin="12,0,0,0"
+                      ItemsSource="{Binding Menu}"
+                      MenuItem.Click="OnMenuBarItemClick"
+                      shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Menu.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource CommandMenuItem}">
+                            <Setter Property="Header" Value="{Binding Header}"/>
+                            <Setter Property="ItemsSource" Value="{Binding Children}"/>
+                        </Style>
+                    </Menu.ItemContainerStyle>
+                    <Menu.Resources>
+                        <!-- Sub-items resolve through this style; command, gesture and the
+                             disabled placeholder state all bind from the MenuItemViewModel. -->
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource CommandMenuSubItem}">
+                            <Setter Property="Header" Value="{Binding Header}"/>
+                            <!-- NO per-item Command binding. PROVEN by the app's own diagnostic
+                                 log: a real click on "View > Properties" produced neither a click
+                                 nor a command - the Command set through this implicit style never
+                                 reaches items rendered in the submenu popup, so every entry was
+                                 inert. Execution is instead dispatched by the single
+                                 MenuItem.Click handler on the Menu above, which catches the
+                                 bubbling click from every descendant regardless of styling.
+                                 This style now carries only appearance and state. -->
+                            <Setter Property="InputGestureText" Value="{Binding Command.Gesture}"/>
+                            <!-- Tooltip shows the reason on unavailable items; empty for the rest.
+                                 ShowOnDisabled=True so a DISABLED item still explains itself. -->
+                            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+                            <Setter Property="ToolTip"
+                                    Value="{Binding Command.Description, Converter={StaticResource EmptyToNull}}"/>
+                            <!-- The tick MIRRORS pane visibility (one-way). The click is handled
+                                 by the bound TogglePane command, not by IsCheckable - a checkable
+                                 item with a null command is exactly how this menu went dead. -->
+                            <Setter Property="IsChecked"
+                                    Value="{Binding Pane.IsVisible, Mode=OneWay}"/>
+                            <!-- NOTE: IsEnabled is NOT force-set for command items. Doing so
+                                 (the earlier bug) overrode the command's CanExecute and left
+                                 New Project looking enabled while doing nothing. Command items
+                                 now let CanExecute drive IsEnabled; only placeholders (IsEnabled
+                                 = false on the VM) are explicitly disabled below. -->
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="MenuItem">
+                                                <Border Height="1" Margin="6,4"
+                                                        Background="{DynamicResource border.subtle}"/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Menu.Resources>
+                </Menu>
+
+                <!-- Theme toggle: an icon button, hit-test-visible in the caption. -->
+                <Button Grid.Column="3" Style="{StaticResource Button.Caption}"
+                        Command="{Binding ToggleThemeCommand}"
+                        ToolTip="Toggle theme (Ctrl+Alt+T)"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path Width="15" Height="15" Style="{DynamicResource IconPath}"
+                          Data="{DynamicResource icon.theme}"/>
+                </Button>
+
+                <!-- Caption buttons: min / max-restore / close. SystemCommands via bindings
+                     in code-behind. Close reddens on hover, matching the platform. -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MinimizeButton" Style="{StaticResource Button.Caption}"
+                            ToolTip="Minimize">
+                        <Path Width="12" Height="12" Style="{DynamicResource IconPath}"
+                              Data="{DynamicResource icon.minimize}"/>
+                    </Button>
+                    <Button x:Name="MaximizeButton" Style="{StaticResource Button.Caption}"
+                            ToolTip="Maximize">
+                        <Path x:Name="MaximizeGlyph" Width="12" Height="12"
+                              Style="{DynamicResource IconPath}"
+                              Data="{DynamicResource icon.maximize}"/>
+                    </Button>
+                    <Button x:Name="CloseButton" Style="{StaticResource Button.CaptionClose}"
+                            ToolTip="Close">
+                        <Path Width="12" Height="12" Style="{DynamicResource IconPath}"
+                              Data="{DynamicResource icon.close}"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Run bar ============ -->
+            <!-- Fast feedback is the product's core value, so Run is always one glance away
+                 (Stage 5.1 §4). Run is brand-emphasised; Stop is secondary. The environment
+                 and toolchain selectors are shown as disabled chips - present so the layout
+                 is stable when they light up, honest that they do nothing yet. -->
+            <Border DockPanel.Dock="Top" Height="42"
+                    Background="{DynamicResource surface.panel}"
+                    BorderBrush="{DynamicResource border.subtle}" BorderThickness="0,0,0,1">
+                <Grid Margin="10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Button.Primary}"
+                                Command="{Binding RunCommand}" MinWidth="86" Height="28"
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="{Binding RunReason, Converter={StaticResource EmptyToNull}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="14" Height="14" Style="{DynamicResource IconPath}"
+                                      Stroke="{DynamicResource text.inverse}" Fill="{DynamicResource text.inverse}"
+                                      Data="{DynamicResource icon.run}"/>
+                                <TextBlock Text="Run" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Button.Secondary}"
+                                Command="{Binding StopCommand}" Margin="8,0,0,0" Height="28" MinWidth="72"
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="{Binding StopReason, Converter={StaticResource EmptyToNull}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="13" Height="13" Style="{DynamicResource IconPath}"
+                                      Data="{DynamicResource icon.stop}"/>
+                                <TextBlock Text="Stop" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Border Width="1" Height="20" Margin="12,0"
+                                Background="{DynamicResource border.strong}"/>
+
+                        <Border Background="{DynamicResource surface.chrome}" CornerRadius="3"
+                                Padding="8,0" Height="26" Opacity="0.7">
+                            <TextBlock Text="No environment" VerticalAlignment="Center"
+                                       Style="{DynamicResource Text.Muted}"/>
+                        </Border>
+                        <Border Background="{DynamicResource surface.chrome}" CornerRadius="3"
+                                Padding="8,0" Height="26" Margin="8,0,0,0" Opacity="0.7">
+                            <TextBlock Text="No toolchain" VerticalAlignment="Center"
+                                       Style="{DynamicResource Text.Muted}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============ Status bar ============ -->
+            <!-- Ambient truth in segments (Stage 5.1 §10): state, project, toolchain, theme.
+                 Populated with real values where known, honest placeholders otherwise -
+                 never mostly empty. -->
+            <Border DockPanel.Dock="Bottom" Height="{StaticResource size.statusbar}"
+                    Background="{DynamicResource surface.status}">
+                <Grid Margin="10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource state.neutral}"
+                                 VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0"
+                                   VerticalAlignment="Center" Style="{DynamicResource Text.Muted}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                HorizontalAlignment="Right">
+                        <TextBlock Text="No project" Style="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="|" Margin="10,0" Style="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="No toolchain" Style="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="|" Margin="10,0" Style="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="Ln —, Col —" Style="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="{Binding BusyText}" Margin="10,0,0,0"
+                                   Style="{DynamicResource Text.Muted}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============ Docking host ============ -->
+            <!-- EXPLICIT anchorables. Title is static; Content is assigned in code-behind
+                 (LayoutAnchorable.Content is a plain CLR property, not a DependencyProperty,
+                 so it CANNOT be data-bound - assigning it in code is the supported route when
+                 not using AnchorablesSource). The template selector renders each pane VM by
+                 its ContentId. This avoids the AnchorablesSource + predefined-LayoutRoot
+                 conflict that previously rendered empty placeholders. -->
+            <!-- DO NOT set AnchorablePaneControlStyle (or DocumentPaneControlStyle) unless the
+                 style is BasedOn AvalonDock's default. LayoutAnchorablePaneControl has NO
+                 type-keyed theme style: it is styled solely through the AnchorablePaneControlStyle
+                 resource, which carries 7 setters INCLUDING the ControlTemplate. Overriding it
+                 with a bare style deletes that template - which is where the draggable tab strip
+                 lives - and breaks docking, floating and content rendering all at once. That was
+                 the Task 1A regression. Pane surfaces are themed by their content templates
+                 instead, which touches no AvalonDock chrome. -->
+            <ad:DockingManager x:Name="DockManager"
+                               Background="{DynamicResource surface.editor}"
+                               LayoutItemTemplateSelector="{StaticResource PaneContentSelector}">
+                <!-- THE FACTORY LAYOUT. This is the single definition every new user starts
+                     from, and what Reset Layout restores: Explorer left (300), Properties
+                     right (320), Output/Results/Source tabbed bottom (220), Welcome as the
+                     centre document. Sizes are the approved defaults. -->
+                <ad:LayoutRoot>
+                    <ad:LayoutPanel Orientation="Horizontal">
+                        <ad:LayoutAnchorablePane DockWidth="300">
+                            <ad:LayoutAnchorable Title="Project Explorer" ContentId="pane.explorer"
+                                                 CanClose="False" CanHide="True"/>
+                        </ad:LayoutAnchorablePane>
+
+                        <ad:LayoutPanel Orientation="Vertical" DockWidth="*">
+                            <!-- Centre document well. Deliberately EMPTY in markup: documents
+                                 are owned by IDocumentManager and added by DockingHost. Declaring
+                                 one here would create a surface the model does not know about. -->
+                            <ad:LayoutDocumentPane/>
+
+                            <ad:LayoutAnchorablePane DockHeight="220">
+                                <ad:LayoutAnchorable Title="Output" ContentId="pane.output"
+                                                 CanClose="False" CanHide="True"/>
+                                <ad:LayoutAnchorable Title="Results" ContentId="pane.results"
+                                                 CanClose="False" CanHide="True"/>
+                                <ad:LayoutAnchorable Title="Source Viewer" ContentId="pane.source"
+                                                 CanClose="False" CanHide="True"/>
+                            </ad:LayoutAnchorablePane>
+                        </ad:LayoutPanel>
+
+                        <!-- Right edge: the contextual panes. Functions describes the source file
+                             being viewed; Properties describes whatever is selected. Tabbed
+                             together because they answer the same question from two angles. -->
+                        <ad:LayoutAnchorablePane DockWidth="320">
+                            <ad:LayoutAnchorable Title="Functions" ContentId="pane.functions"
+                                                 CanClose="False" CanHide="True"/>
+                            <ad:LayoutAnchorable Title="Properties" ContentId="pane.properties"
+                                                 CanClose="False" CanHide="True"/>
+                        </ad:LayoutAnchorablePane>
+                    </ad:LayoutPanel>
+                </ad:LayoutRoot>
+            </ad:DockingManager>
+
+        </DockPanel>
+    </Border>
+</Window>

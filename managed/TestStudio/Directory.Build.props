@@ -1,0 +1,39 @@
+<Project>
+
+  <!--
+    House rules for every CanDoIt Test Studio project.
+
+    WHY THIS FILE EXISTS: Stage 7 predicted that layer rules erode under delivery pressure
+    (Technical Debt Assessment, "layer erosion"). Settings duplicated across five .csproj
+    files drift; settings stated once do not. Anything that must be true of EVERY project
+    belongs here and nowhere else.
+
+    These mirror CanDoIt.Engine.Interop deliberately - one house style across the managed
+    codebase, not two.
+  -->
+
+  <PropertyGroup>
+    <!-- x64 ONLY. Engine.dll is x64; a 32-bit or AnyCPU host that happens to launch as
+         32-bit dies with BadImageFormatException at the first engine call. Stage 7 risk R3.
+         AnyCPU is deliberately NOT in Platforms: it must be impossible to select. -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <LangVersion>latest</LangVersion>
+
+    <!-- Enabled, unlike Interop (which must stay net48-compatible). Test Studio is
+         net8.0-only, so there is no reason to give up null-safety. Ten-year codebase:
+         the compiler should catch what review will not. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Deterministic builds: identical source must produce identical bytes, so that a
+         build difference always means a REAL difference. Matches native invariant D1. -->
+    <Deterministic>true</Deterministic>
+
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

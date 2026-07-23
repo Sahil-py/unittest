@@ -1,0 +1,32 @@
+# Unsupported / Hard-for-MVP Features
+
+Features of the TASKING TriCore compiler that are difficult for an MVP CAN Do It parser / stub-generator / host-runner, why they are hard, and a suggested implementation priority. Priority scale: **P1** = needed for a usable MVP, **P2** = important, common in real code, **P3** = niche / defer.
+
+| # | Feature | Why it's hard | MVP approach | Priority |
+|---|---|---|---|---|
+| 1 | **Intrinsic functions (~250)** | No linkable definition; each maps to a TriCore instruction. Host builds see undefined symbols. Some have alignment/immediate constraints and CPU-state semantics (rounding mode, interrupt state, cache). | Ship an "intrinsics emulation" header/library covering the intrinsics actually used; parse-recognize all, emulate on demand (`intrinsic_functions.json`). Start with min/max, bit-field, register, atomic, misc. | **P1** (recognition), P2 (full emulation) |
+| 2 | **Fractional types `__fract/__sfract/__laccum`** | Fixed-point arithmetic with saturation and special promotion rules; results differ from float. Correct emulation needs a Q-format library. | Recognize types + promotions; emulate with a fixed-point shim. Warn if unused. | P2 |
+| 3 | **Packed/SIMD types `__packb/__packhw/__pack2hw`** | Lane-wise arithmetic mapping to SIMD instructions; `+`,`abs`,`min` have lane semantics; many extract/insert intrinsics. | Model as lane structs; emulate operators + lane intrinsics. | P2 |
+| 4 | **`__circ` circular buffers/pointers** | Circular pointers are 64-bit; pointer arithmetic wraps modulo buffer size; alignment rules; `__initcirc()`. | Recognize; emulate a circular-pointer struct. Preserve 64-bit sizeof. | P2 |
+| 5 | **`__asm()` inline assembly** | Opaque assembly text with GCC-style constraints; compiler relies on declared register effects. Not portable to host. | Parse the template + operand lists (do not interpret asm). Mark containing functions as needing manual stubbing/isolation for host runs. | **P1** (parse), P3 (translate) |
+| 6 | **Interrupt/trap functions** | Special prologue/epilogue (RFE/RFH, context save), vector-table sections, `__vector_table`/`__vm`, class-6 syscall semantics, TIN in d15. | For host testing expose the body as a plain `void f(void)` (or class-6 with args); keep vector/class as metadata; simulate TIN via `__get_tin()` stub. | P2 |
+| 7 | **`__syscallfunc(TIN)`** | The *call site* becomes a trap, routed to a `__trap(6)` handler via `#pragma alias`; not a normal call. | Resolve the alias mapping and redirect calls to the handler on host. | P2 |
+| 8 | **Multi-core core association (`__share/__privaten/__clone`)** | Section duplication per core, scratchpad allocation, mirror-page addressing, caller/callee legality rules. | Treat as ordinary storage on host; keep association as metadata; ignore mirror-page addressing. | P3 |
+| 9 | **SFR access (`__sfrbit16/32/64`, SFR files)** | Access-width-forced bit-fields; huge machine-generated SFR headers; memory-mapped semantics; struct padding effects. | Redirect SFRs to plain RAM for host; model padding; provide/scan the SFR header for the selected `--cpu`. | P2 |
+| 10 | **`__attribute__((overloadable))`** | Same name, different prototypes; needs argument-based overload resolution in a C (not C++) parser. | Implement best-match resolution when the attribute is present; error on ambiguity. | P2 |
+| 11 | **Absolute placement `__at()` / memory-mapped tests** | Requires honoring absolute addresses for register-emulation tests; overlap detection is linker-side. | Preserve address metadata; for host tests, back the address with a real allocation the test can inspect. | P2 |
+| 12 | **LSL (Linker Script Language)** | Full architecture/derivative/processor/memory/section-layout language, C-preprocessed, multi-core locating, copy tables, veneers. | For on-target: reuse the vendor/board LSL via `cctc`; do not reimplement. For host: skip entirely. | P1 (reuse), P3 (parse) |
+| 13 | **`__stackparm` calling convention** | All args on stack; LSB-tagged function pointers; deviates from EABI. | Honor for on-target indirect calls; on host the host ABI applies. | P3 |
+| 14 | **Position-Independent Code/Data (`--pic`, `abs_addr`, `pic_call`, `if_jump_tab`)** | Table-based address calculation, A12 descriptor tables, jump-table initializers, veneers. | Recognize attributes/options; defer full support; not needed for typical unit tests. | P3 |
+| 15 | **`_Float16` half precision** | 16-bit storage promoting to float; runtime conversions; not in C++ compiler. | Use host `_Float16` if available, else a storage shim promoting to float. | P3 |
+| 16 | **Precise floating-point model semantics** | `--fp-model` flags (contract/rewrite/nonan/negzero/trap) and trapping FP library change numeric results and exception behavior. | Default to host FP; expose the flags; document divergence. | P3 |
+| 17 | **Shift-JIS Kanji in strings** | Multi-byte lexing where `0x5c` can be a trailing byte, conflicting with `\`. Needs `--language=+kanji`. | Support only when the flag is set; otherwise treat bytes normally. | P3 |
+| 18 | **C++ front-end specifics** | Template instantiation modes, precompiled headers, `libc++`, subset of attributes, GNU C++ mode. | Ship C support first; add C++ once the C path is solid. | P3 |
+| 19 | **MIL linking / whole-program mode** | `--mil-link` changes visibility (file-scope externals treated static), extra type checking, `.mil/.ms/.ma` artifacts. | Import as a build mode flag; parse per-TU normally; honor `export`/`--static` semantics. | P3 |
+| 20 | **CPU silicon-bug workarounds (`--silicon-bug`, `#pragma CPU_TCnnn`)** | Alternate codegen for specific errata; affects generated code only. | Ignore for host functional testing; record as metadata. | P3 |
+
+## MVP recommendation
+For a first CAN Do It release targeting typical automotive C units:
+- **P1 now:** full preprocessor with the macro seed set; ISO C17 grammar + all `__` keyword/qualifier/attribute *recognition*; correct ABI type model (`data_types.json`); intrinsic *recognition* + emulation of the commonly-used subset; reuse vendor LSL/libraries via `cctc` for on-target runs.
+- **P2 next:** fractional/packed/circular emulation, SFR handling, interrupt/trap-as-plain-function drivers, overloadable resolution, `__at()`-backed tests.
+- **P3 later:** PIC/PID, `__stackparm`, `_Float16`, precise FP semantics, Kanji, C++ front-end, MIL mode, silicon-bug codegen.

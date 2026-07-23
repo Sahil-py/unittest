@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    THE APPLICATION - App, Views, Controls, Themes, and the composition root.
+
+    WHY VIEWS/CONTROLS/THEMES ARE ONE PROJECT AND NOT THREE (Stage 6 §2): they are all
+    XAML, they change together, and splitting them forces cross-assembly
+    pack://application:,,, ResourceDictionary URIs for no benefit. The brief warned
+    against unnecessary fragmentation; this is where that warning applies.
+
+    This is the ONLY project permitted to reference WPF. Everything below it - Core,
+    ViewModels, Services - is plain net8.0 and therefore cannot.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CanDoIt.TestStudio</RootNamespace>
+    <AssemblyName>CanDoIt.TestStudio</AssemblyName>
+
+    <!-- DPI AWARENESS: deliberately not configured here.
+
+         WPF on .NET Core and later is PerMonitorV2-aware BY DEFAULT, so no property or
+         manifest entry is needed. (An earlier revision of this file set
+         ApplicationHighDpiMode, which is a Windows FORMS property: MSBuild silently
+         ignores unknown properties, so it built clean while doing nothing at all. Noted
+         here because a plausible-looking no-op is worse than an absence - the next person
+         would have trusted it.)
+
+         Stage 5.1 §13 still requires VERIFICATION at 100/125/150/200%; that is a Phase 6
+         hardening task, not a build setting. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Docking. Stage 6 §7: mature, actively maintained, and layout serialization is
+         built in. Writing dock/float/auto-hide by hand is weeks of work for a solved
+         problem, and the paid suites are not justified by anything we need. -->
+    <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
+
+    <!-- Generic host: DI, logging, configuration and lifetime in one place, and the
+         standard for modern .NET. Stage 6 §14. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CanDoIt.TestStudio.Core\CanDoIt.TestStudio.Core.csproj" />
+    <ProjectReference Include="..\CanDoIt.TestStudio.ViewModels\CanDoIt.TestStudio.ViewModels.csproj" />
+    <ProjectReference Include="..\CanDoIt.TestStudio.Services\CanDoIt.TestStudio.Services.csproj" />
+    <ProjectReference Include="..\CanDoIt.TestStudio.Engine\CanDoIt.TestStudio.Engine.csproj" />
+  </ItemGroup>
+
+  <!-- Copy the freshly built native Engine.dll next to the output so P/Invoke finds it.
+       Same mechanism the M18A verification harness uses. ContinueOnError is deliberate: a
+       machine with no native build must still compile and run - the gateway simply reports
+       the engine as Unavailable. -->
+  <Target Name="CopyEngine" BeforeTargets="Build">
+    <ItemGroup>
+      <EngineDll Include="$(MSBuildThisFileDirectory)..\..\..\..\native\build\$(Configuration)\Engine.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+
+</Project>

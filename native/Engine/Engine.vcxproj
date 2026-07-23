@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Shared settings live in native/Directory.Build.props. Do not duplicate them here. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{8aac047a-d40b-4573-aa89-58f3fe574cc0}</ProjectGuid>
+    <RootNamespace>Engine</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src/engine_abi.cpp" />
+    <ClCompile Include="src/engine_facade.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include/engine/engine_impl.h" />
+    <ClInclude Include="include/engine/engine_facade.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\candoit_abi.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.vcxproj">
+      <Project>{9fb540c1-e9e1-4860-9077-6dcb102ec147}</Project>
+    </ProjectReference>
+    <!-- M18A facade: real compiler profiles + execution backends + TestModel projects. -->
+    <ProjectReference Include="..\Profile\Profile.vcxproj">
+      <Project>{A4ED0922-6171-4AEE-A992-19E794758CE7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\TestModel\TestModel.vcxproj">
+      <Project>{C3D4E5F6-6088-4122-BC33-4D5E6F708192}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Execution\Execution.vcxproj">
+      <Project>{C8D9E0F1-B5BB-4677-E188-92A3B4C5D6E7}</Project>
+    </ProjectReference>
+    <!-- M18D test generation: Strategy plans the tests, TestModel's builder turns the plan into
+         canonical TestCases, and Generation renders the compiler-specific harness pieces. -->
+    <ProjectReference Include="..\Strategy\Strategy.vcxproj">
+      <Project>{A1B2C3D4-4E77-4F00-9A11-2B3C4D5E6F70}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Coverage\Coverage.vcxproj">
+      <Project>{D4E5F6A7-7188-4233-BD44-5E6F70819203}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Generation\Generation.vcxproj">
+      <Project>{F0A1B2C3-3D66-4E99-BF55-8A3B4C5D6E7F}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+
+  <!-- Drop Engine.dll next to the C# app. P/Invoke loads BY FILENAME at runtime,
+       so can_do_it needs no project reference to the engine - this copy IS the
+       entire integration.
+       ContinueOnError: the NATIVE build must never fail merely because the C# app
+       has not been built. The app depends on the engine, not the reverse. -->
+  <Target Name="CopyEngineToApp" AfterTargets="Build">
+    <PropertyGroup>
+      <AppOutDir>$(NativeRoot)..\can_do_it\can_do_it\bin\$(Configuration)\</AppOutDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AppOutDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+    <Message Importance="high" Text="Engine.dll -&gt; $(AppOutDir)" />
+  </Target>
+</Project>

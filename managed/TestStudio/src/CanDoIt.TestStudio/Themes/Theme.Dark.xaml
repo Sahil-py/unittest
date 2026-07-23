@@ -1,0 +1,97 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+    mc:Ignorable="po">
+
+    <!--
+    ============================================================================
+      DARK THEME - the default (Stage 5.1 §1).
+      Values are Stage 5.1 §14, verbatim. COLOURS ONLY - nothing else may be
+      added to this file; geometry lives in Tokens.Shared.xaml.
+
+      po:Freeze="True" on every brush is a real optimisation, not ceremony: a
+      frozen Freezable drops change-notification tracking and can be shared
+      across threads. In an application that renders tens of thousands of rows
+      over an eight-hour session, unfrozen brushes cost measurable time for a
+      mutability nobody wants - these values must never change at runtime.
+    ============================================================================
+    -->
+
+    <!-- ==================== Surfaces & structure ==================== -->
+    <!-- The EDITOR is the darkest surface, not the lightest: content gets maximum
+         contrast and chrome recedes (Stage 5.1 §1). -->
+
+    <SolidColorBrush x:Key="surface.editor"   Color="#1A1D21" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.panel"    Color="#202429" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.chrome"   Color="#262B31" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.raised"   Color="#2D333A" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.status"   Color="#16181B" po:Freeze="True"/>
+
+    <!-- Generated code: the editor surface with a brand tint. One of the three
+         independent read-only signals required by Stage 5.1 §8. -->
+    <SolidColorBrush x:Key="surface.readonly" Color="#1B2126" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="border.subtle"    Color="#2B3138" po:Freeze="True"/>
+    <SolidColorBrush x:Key="border.strong"    Color="#3A424B" po:Freeze="True"/>
+
+    <!-- ==================== Text ==================== -->
+    <!-- text.primary is deliberately NOT pure white. Full-contrast text over a large
+         dark surface causes halation and fatigue in long sessions (Stage 5.1 §2). -->
+
+    <SolidColorBrush x:Key="text.primary"     Color="#E4E7EB" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.secondary"   Color="#A8B0BA" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.muted"       Color="#6F7A87" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.disabled"    Color="#4C555F" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.inverse"     Color="#12151A" po:Freeze="True"/>
+
+    <!-- ==================== Brand & interaction ==================== -->
+    <!-- brand.primary marks the primary action and the current selection, and nothing
+         else. An interface where everything is accented has no accent (§1). -->
+
+    <SolidColorBrush x:Key="brand.primary"    Color="#2D9CDB" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.hover"      Color="#3FAEE9" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.pressed"    Color="#2286BE" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.subtle"     Color="#14384C" po:Freeze="True"/>
+
+    <!-- Selection is drawn differently when the panel does NOT have focus, so the user
+         can always tell which panel input will reach (Stage 5.1 §7). -->
+    <SolidColorBrush x:Key="selection.active"   Color="#14384C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="selection.inactive" Color="#262B31" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="hover.bg"         Color="#232830" po:Freeze="True"/>
+
+    <!-- Always drawn, never suppressed for aesthetics. A keyboard-first tool that loses
+         the caret is unusable (Stage 5.1 §1, §13). -->
+    <SolidColorBrush x:Key="focus.ring"       Color="#58A6FF" po:Freeze="True"/>
+
+    <!-- ==================== Status ==================== -->
+    <!-- Colour NEVER carries meaning alone - every status pairs one of these with a
+         distinct glyph (check / times / triangle / circle / spinner), so the interface
+         stays readable in greyscale and for colour-blind users. Stage 5.1 §5, §13.
+
+         state.running is brand blue, NOT green: green means PASSED, and a green "start"
+         next to green pass-ticks trains the eye to conflate the two (§18 decision 1). -->
+
+    <SolidColorBrush x:Key="state.success"    Color="#3FB950" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.error"      Color="#F85149" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.warning"    Color="#D29922" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.info"       Color="#58A6FF" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.running"    Color="#2D9CDB" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.neutral"    Color="#6F7A87" po:Freeze="True"/>
+
+    <!-- Tints: the same hue at 12% alpha (0x1F), for row backgrounds and diff gutters.
+         Written out rather than computed so the exact value is reviewable here. -->
+    <SolidColorBrush x:Key="state.success.tint" Color="#1F3FB950" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.error.tint"   Color="#1FF85149" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.warning.tint" Color="#1FD29922" po:Freeze="True"/>
+
+    <!-- Slim scrollbars. The thumb is the only visible part, so it must read against the panel
+         surface without competing with content: a low-contrast rest state that strengthens on
+         hover, never an accent colour. -->
+    <SolidColorBrush x:Key="scrollbar.thumb"       Color="#3A424C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="scrollbar.thumb.hover" Color="#4E5865" po:Freeze="True"/>
+    <SolidColorBrush x:Key="scrollbar.track"       Color="Transparent" po:Freeze="True"/>
+
+</ResourceDictionary>

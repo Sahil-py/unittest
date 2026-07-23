@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Shared settings live in native/Directory.Build.props. Do not duplicate them here. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{B1D0A200-1A2B-4C3D-8E9F-0A1B2C3D4E5F}</ProjectGuid>
+    <RootNamespace>BuildApi</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <!-- The Public Build/Run API (M1). This is the stable, COMPILED boundary Product links: it hides the
+       header-only Build Orchestrator + Engine behind PIMPL. It depends on Product + Engine (like the
+       Orchestrator it composes); it is a StaticLibrary, so symbols resolve at the final consumer's link.
+       Product itself still references Core ONLY - it never references this project. -->
+  <ItemGroup>
+    <ClCompile Include="src/build_session.cpp" />
+    <ClCompile Include="src/test_suite.cpp" />
+    <ClCompile Include="src/coordinator.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include/buildapi/build_session.h" />
+    <ClInclude Include="include/buildapi/coordinator.h" />
+    <ClInclude Include="include/buildapi/session_report.h" />
+    <ClInclude Include="include/buildapi/progress.h" />
+    <ClInclude Include="include/buildapi/test_suite.h" />
+    <ClInclude Include="include/buildapi/test_suite_builder.h" />
+    <ClInclude Include="src/test_suite_internal.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,149 @@
+<Window x:Class="CanDoIt.TestStudio.Views.ToolchainConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configure Toolchain"
+        Width="560" Height="640"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{DynamicResource surface.editor}"
+        FontFamily="{DynamicResource font.ui}"
+        FontSize="{DynamicResource font.size.sm}">
+    <Window.Resources>
+        <!-- A compact list section: a labelled ListBox with an inline "add" field and remove.
+             Reused for include dirs, defines and flags so the three read as one control. -->
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource text.secondary}"/>
+            <Setter Property="FontSize" Value="{DynamicResource font.size.xs}"/>
+            <Setter Property="Margin" Value="0,10,0,3"/>
+        </Style>
+        <Style x:Key="EntryBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource surface.panel}"/>
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource border.subtle}"/>
+            <Setter Property="Padding" Value="4,3"/>
+        </Style>
+        <Style x:Key="SmallButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource surface.panel}"/>
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource border.subtle}"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+        <Style x:Key="EditList" TargetType="ListBox">
+            <Setter Property="Height" Value="82"/>
+            <Setter Property="Background" Value="{DynamicResource surface.panel}"/>
+            <Setter Property="Foreground" Value="{DynamicResource text.primary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource border.subtle}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- compiler -->
+            <RowDefinition Height="*"/>      <!-- lists (scroll) -->
+            <RowDefinition Height="Auto"/>   <!-- buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- COMPILER: chosen from discovered toolchains; path is an optional override. -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Compiler  (required)" Style="{StaticResource SectionLabel}" Margin="0,0,0,3"
+                       Foreground="{DynamicResource text.primary}"/>
+            <TextBlock Text="The one thing you must choose. Everything below is detected or optional."
+                       TextWrapping="Wrap" Margin="0,0,0,4"
+                       Foreground="{DynamicResource text.muted}"
+                       FontSize="{DynamicResource font.size.xs}"/>
+            <ComboBox ItemsSource="{Binding Compilers}"
+                      SelectedItem="{Binding SelectedCompiler, Mode=TwoWay}"
+                      DisplayMemberPath="Display"/>
+            <TextBlock Text="{Binding SelectedCompilerWarning}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Foreground="{DynamicResource state.error}"
+                       Visibility="{Binding HasSelectedCompilerWarning, Converter={StaticResource BoolToVisibility}}"/>
+
+            <TextBlock Text="Compiler path (optional — leave blank to auto-detect on PATH)"
+                       Style="{StaticResource SectionLabel}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource EntryBox}"
+                         Text="{Binding CompilerPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Grid.Column="1" Content="Browse…" Style="{StaticResource SmallButton}"
+                        Click="OnBrowseCompiler"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- THE THREE LISTS. -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+            <StackPanel>
+                <!-- Include directories: auto-detected from the opened folder. Shown for
+                     confirmation/override, not as a required entry. -->
+                <TextBlock Text="Include Directories  (header search path)" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="Auto-detected from the project folder. Edit only to override a wrong guess."
+                           TextWrapping="Wrap" Margin="0,0,0,3"
+                           Foreground="{DynamicResource text.muted}"
+                           FontSize="{DynamicResource font.size.xs}"
+                           Visibility="{Binding IncludeDirsAreAutoDetected, Converter={StaticResource BoolToVisibility}}"/>
+                <ListBox x:Name="IncludeList" Style="{StaticResource EditList}" ItemsSource="{Binding IncludeDirs}"/>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="IncludeEntry" Grid.Column="0" Style="{StaticResource EntryBox}"/>
+                    <Button Grid.Column="1" Content="Add" Style="{StaticResource SmallButton}"
+                            Command="{Binding AddIncludeDirCommand}"
+                            CommandParameter="{Binding Text, ElementName=IncludeEntry}"/>
+                    <Button Grid.Column="2" Content="Remove" Style="{StaticResource SmallButton}"
+                            Command="{Binding RemoveIncludeDirCommand}"
+                            CommandParameter="{Binding SelectedItem, ElementName=IncludeList}"/>
+                </Grid>
+
+                <!-- Preprocessor defines -->
+                <TextBlock Text="Preprocessor Defines  (NAME or NAME=VALUE)" Style="{StaticResource SectionLabel}"/>
+                <ListBox x:Name="DefineList" Style="{StaticResource EditList}" ItemsSource="{Binding Defines}"/>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="DefineEntry" Grid.Column="0" Style="{StaticResource EntryBox}"/>
+                    <Button Grid.Column="1" Content="Add" Style="{StaticResource SmallButton}"
+                            Command="{Binding AddDefineCommand}"
+                            CommandParameter="{Binding Text, ElementName=DefineEntry}"/>
+                    <Button Grid.Column="2" Content="Remove" Style="{StaticResource SmallButton}"
+                            Command="{Binding RemoveDefineCommand}"
+                            CommandParameter="{Binding SelectedItem, ElementName=DefineList}"/>
+                </Grid>
+
+                <!-- Compiler flags -->
+                <TextBlock Text="Compiler Flags" Style="{StaticResource SectionLabel}"/>
+                <ListBox x:Name="FlagList" Style="{StaticResource EditList}" ItemsSource="{Binding Flags}"/>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="FlagEntry" Grid.Column="0" Style="{StaticResource EntryBox}"/>
+                    <Button Grid.Column="1" Content="Add" Style="{StaticResource SmallButton}"
+                            Command="{Binding AddFlagCommand}"
+                            CommandParameter="{Binding Text, ElementName=FlagEntry}"/>
+                    <Button Grid.Column="2" Content="Remove" Style="{StaticResource SmallButton}"
+                            Command="{Binding RemoveFlagCommand}"
+                            CommandParameter="{Binding SelectedItem, ElementName=FlagList}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- COMMIT. Save is disabled until a compiler is chosen. -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancel" Style="{StaticResource SmallButton}" MinWidth="88" Click="OnCancel"/>
+            <Button Content="Save" Style="{StaticResource SmallButton}" MinWidth="88"
+                    Command="{Binding SaveCommand}"
+                    Background="{DynamicResource brand.primary}" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

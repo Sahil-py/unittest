@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Shared settings live in native/Directory.Build.props. Do not duplicate them here. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{7C0D9E2A-3B4F-4A15-9C6D-8E1F2A3B4C5D}</ProjectGuid>
+    <RootNamespace>Product</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ItemGroup>
+    <ClCompile Include="src/product.cpp" />
+    <ClCompile Include="src/test_environment_store.cpp" />
+    <ClCompile Include="src/environment_session.cpp" />
+    <ClCompile Include="src/test_environment_validation.cpp" />
+    <ClCompile Include="src/dependency_view.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include/product/product.h" />
+    <ClInclude Include="include/product/test_environment.h" />
+    <ClInclude Include="include/product/unit_role.h" />
+    <ClInclude Include="include/product/stub_decision.h" />
+    <ClInclude Include="include/product/compiler_config.h" />
+    <ClInclude Include="include/product/coverage_config.h" />
+    <ClInclude Include="include/product/dependency_facts.h" />
+    <ClInclude Include="include/product/dependency_view.h" />
+    <ClInclude Include="include/product/test_environment_store.h" />
+    <ClInclude Include="include/product/environment_session.h" />
+    <ClInclude Include="include/product/test_environment_validation.h" />
+  </ItemGroup>
+  <!-- BOUNDARY: Product depends on Core ONLY. Never add an engine module (TestModel, Analysis,
+       Generation, ...) or Engine here. This single reference is the structural guarantee. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.vcxproj">
+      <Project>{9fb540c1-e9e1-4860-9077-6dcb102ec147}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

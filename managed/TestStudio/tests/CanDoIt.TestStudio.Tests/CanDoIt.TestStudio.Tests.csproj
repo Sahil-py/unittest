@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TESTS - unit tests plus the ARCHITECTURE tests that keep the layer rules real.
+
+    Stage 7 ruled these belong in Phase 1, not Phase 6: the commandments are what hold the
+    design together under delivery pressure, and a rule nothing checks decays. They are
+    cheap here and expensive to retrofit once violations exist.
+
+    net8.0, NOT net8.0-windows. The token tests read the .xaml files as XML rather than
+    loading them through WPF - so they need no STA thread, no Application instance, and no
+    desktop session on CI (Stage 7 DevOps risk). They also test the SOURCE files, which are
+    the artifact under review; the app build separately proves the XAML compiles.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CanDoIt.TestStudio.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CanDoIt.TestStudio.Core\CanDoIt.TestStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\CanDoIt.TestStudio.Engine\CanDoIt.TestStudio.Engine.csproj" />
+    <ProjectReference Include="..\..\src\CanDoIt.TestStudio.ViewModels\CanDoIt.TestStudio.ViewModels.csproj" />
+    <ProjectReference Include="..\..\src\CanDoIt.TestStudio.Services\CanDoIt.TestStudio.Services.csproj" />
+  </ItemGroup>
+
+  <!-- Copy the freshly built native Engine.dll next to the output so P/Invoke finds it.
+       Same mechanism the M18A verification harness uses. ContinueOnError is deliberate: a
+       machine with no native build must still compile and run - the engine-backed tests then
+       report the engine as Unavailable rather than failing. -->
+  <Target Name="CopyEngine" BeforeTargets="Build">
+    <ItemGroup>
+      <EngineDll Include="$(MSBuildThisFileDirectory)..\..\..\..\native\build\$(Configuration)\Engine.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+
+</Project>

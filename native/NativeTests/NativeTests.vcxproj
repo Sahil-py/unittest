@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Shared settings live in native/Directory.Build.props. Do not duplicate them here. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{2ec79f38-c4cf-41aa-a3ca-d333dbe865f9}</ProjectGuid>
+    <RootNamespace>NativeTests</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ItemGroup>
+    <ClCompile Include="src/test_m3_dwarf.cpp" />
+    <ClCompile Include="src/test_m3_bench.cpp" />
+    <ClCompile Include="src/test_m4_lexer.cpp" />
+    <ClCompile Include="src/test_m4_preproc.cpp" />
+    <ClCompile Include="src/test_m4_parser.cpp" />
+    <ClCompile Include="src/test_m4_decl_spans.cpp" />
+    <ClCompile Include="src/test_m5_semantic.cpp" />
+    <ClCompile Include="src/test_m6_analysis.cpp" />
+    <ClCompile Include="src/test_m7_generation.cpp" />
+    <ClCompile Include="src/test_m7_5_execution.cpp" />
+    <ClCompile Include="src/test_m8_strategy.cpp" />
+    <ClCompile Include="src/test_m9_testgen.cpp" />
+    <ClCompile Include="src/test_m10_testmodel.cpp" />
+    <ClCompile Include="src/test_m11_oracle.cpp" />
+    <ClCompile Include="src/test_m13_coverage.cpp" />
+    <ClCompile Include="src/test_m14_expansion.cpp" />
+    <ClCompile Include="src/test_m15_selection.cpp" />
+    <ClCompile Include="src/test_m16_reporting.cpp" />
+    <ClCompile Include="src/test_m17_execution.cpp" />
+    <ClCompile Include="src/test_m18_abi.cpp" />
+    <ClCompile Include="src/test_em_environment.cpp" />
+    <ClCompile Include="src/test_em2a_constructors.cpp" />
+    <ClCompile Include="src/test_em2b_resolver.cpp" />
+    <ClCompile Include="src/test_ek1_extractor.cpp" />
+    <ClCompile Include="src/test_fb1_fixture.cpp" />
+    <ClCompile Include="src/test_rdl1_closure.cpp" />
+    <ClCompile Include="src/test_rdl2_policy.cpp" />
+    <ClCompile Include="src/test_p0_environment.cpp" />
+    <ClCompile Include="src/test_p0_persistence.cpp" />
+    <ClCompile Include="src/test_p0_lifecycle.cpp" />
+    <ClCompile Include="src/test_p0_validation.cpp" />
+    <ClCompile Include="src/test_p1_preserve.cpp" />
+    <ClCompile Include="src/test_p1_roles.cpp" />
+    <ClCompile Include="src/test_p1_stubs.cpp" />
+    <ClCompile Include="src/test_p1_facts.cpp" />
+    <ClCompile Include="src/test_p1_view.cpp" />
+    <ClCompile Include="src/test_p1_tier2.cpp" />
+    <ClCompile Include="src/test_p1_adapter.cpp" />
+    <ClCompile Include="src/test_p2_compiler.cpp" />
+    <ClCompile Include="src/test_p2_coverage.cpp" />
+    <ClCompile Include="src/test_p3_orchestrator.cpp" />
+    <ClCompile Include="src/test_p3_s2_contracts.cpp" />
+    <ClCompile Include="src/test_p3_s2_foundation.cpp" />
+    <ClCompile Include="src/test_p3_s2_harness_build.cpp" />
+    <ClCompile Include="src/test_p3_s2_execution.cpp" />
+    <ClCompile Include="src/test_p3_s2_facade.cpp" />
+    <ClCompile Include="src/test_m1_public_api.cpp" />
+    <ClCompile Include="src/test_m2_history.cpp" />
+    <ClCompile Include="src/test_m3_cbt.cpp" />
+    <ClCompile Include="src/test_m4_coordinator.cpp" />
+    <ClCompile Include="src/test_m5_smartstubs.cpp" />
+    <ClCompile Include="src/test_m6_datadriven.cpp" />
+    <ClCompile Include="src/test_m3_layout.cpp" />
+    <ClCompile Include="src/test_m2b.cpp" />
+    <ClCompile Include="src/test_m2a.cpp" />
+    <ClCompile Include="src/main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src/test_harness.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\candoit_abi.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BuildApi\BuildApi.vcxproj">
+      <Project>{B1D0A200-1A2B-4C3D-8E9F-0A1B2C3D4E5F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\History\History.vcxproj">
+      <Project>{C2E1B300-2B3C-4D5E-9F0A-1B2C3D4E5F60}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Product\Product.vcxproj">
+      <Project>{7C0D9E2A-3B4F-4A15-9C6D-8E1F2A3B4C5D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Environment\Environment.vcxproj">
+      <Project>{E7A1B2C3-D4E5-46F7-8899-A0B1C2D3E4F5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Execution\Execution.vcxproj">
+      <Project>{C8D9E0F1-B5BB-4677-E188-92A3B4C5D6E7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Reporting\Reporting.vcxproj">
+      <Project>{B7C8D9E0-A4AA-4566-D077-8192A3B4C5D6}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Selection\Selection.vcxproj">
+      <Project>{A6B7C8D9-9399-4455-CF66-70819203A4B5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Expansion\Expansion.vcxproj">
+      <Project>{E5F6A7B8-8288-4344-BE55-6F7081920314}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Coverage\Coverage.vcxproj">
+      <Project>{D4E5F6A7-7188-4233-BD44-5E6F70819203}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\TestModel\TestModel.vcxproj">
+      <Project>{C3D4E5F6-6088-4122-BC33-4D5E6F708192}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\TestGen\TestGen.vcxproj">
+      <Project>{B2C3D4E5-5F88-4011-AB22-3C4D5E6F7081}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Strategy\Strategy.vcxproj">
+      <Project>{A1B2C3D4-4E77-4F00-9A11-2B3C4D5E6F70}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Generation\Generation.vcxproj">
+      <Project>{F0A1B2C3-3D66-4E99-BF55-8A3B4C5D6E7F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Analysis\Analysis.vcxproj">
+      <Project>{E9F6A3C4-2B55-4C88-AD44-7E2F3A4B5C6D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Semantic\Semantic.vcxproj">
+      <Project>{D8C5F2B3-1E44-4A77-9B33-6C1D2E3F4A5B}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Frontend\Frontend.vcxproj">
+      <Project>{C7B4E1A2-9D33-4F6B-8E21-5A0C1B2D3E4F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Profile\Profile.vcxproj">
+      <Project>{A4ED0922-6171-4AEE-A992-19E794758CE7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Core\Core.vcxproj">
+      <Project>{9fb540c1-e9e1-4860-9077-6dcb102ec147}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Engine\Engine.vcxproj">
+      <Project>{8aac047a-d40b-4573-aa89-58f3fe574cc0}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

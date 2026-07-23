@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ENGINE ADAPTER - the only Test Studio project that may reference the interop layer.
+
+    WHY IT IS ITS OWN ASSEMBLY. The dependency direction is
+        Presentation -> Services -> Core -> Engine Adapter -> Interop -> native engine,
+    and Services deliberately does NOT reference Interop. Keeping the adapter separate means
+    "who may talk to the engine?" is answered by the compiler rather than by review, and the
+    engine's migration blast radius stays one project on each side of the boundary.
+
+    It implements contracts declared in Core, so everything above it depends on abstractions
+    only and the whole application still builds - and runs - with no native engine present.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CanDoIt.TestStudio.Engine</RootNamespace>
+    <AssemblyName>CanDoIt.TestStudio.Engine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CanDoIt.TestStudio.Core\CanDoIt.TestStudio.Core.csproj" />
+    <ProjectReference Include="..\..\..\CanDoIt.Engine.Interop\CanDoIt.Engine.Interop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CanDoIt.TestStudio.Tests" />
+  </ItemGroup>
+
+</Project>

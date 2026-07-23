@@ -1,0 +1,57 @@
+{
+  "description": "Predefined preprocessor macros of the TASKING TriCore C compiler (ctc). These MUST be seeded into the CAN Do It preprocessor/parser so conditional compilation (#if/#ifdef) resolves identically to the real compiler. 'usedForParser' means the macro affects which code the parser sees; 'usedForCompatibilityLayer' means CAN Do It's compiler-abstraction layer should emit/emulate it.",
+  "notes": [
+    "Values marked 'expandsWhenTrue' are only defined under a condition; when the condition is false the identifier is NOT a defined macro (so #ifdef is false).",
+    "Standard ISO macros (__FILE__, __LINE__, __DATE__, __TIME__, __STDC__, __STDC_VERSION__, __STDC_HOSTED__, __func__) are also predefined and behave per ISO C.",
+    "The C++ compiler (cptc) additionally predefines __cplusplus and C++-specific macros (see language_extensions.md)."
+  ],
+  "macros": [
+    {"name": "__CTC__", "value": "1", "meaning": "Identifies the TASKING TriCore C compiler. Use to flag source recognized by ctc only.", "example": "#ifdef __CTC__ /* TASKING-specific */ #endif", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__TASKING__", "value": "1", "meaning": "Identifies the compiler as a TASKING compiler.", "example": "#if defined(__TASKING__)", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__CORE_TC18__", "value": "defined (no value / 1)", "meaning": "Defined depending on --core. Core name uppercased with '.' removed and prefixed __CORE_..__. For --core=tc1.8 => __CORE_TC18__. Default core is tc1.8 so this is defined by default.", "example": "#ifdef __CORE_TC18__", "usedForParser": true, "usedForCompatibilityLayer": true, "pattern": "__CORE_<CORE_UPPER_NODOT>__"},
+    {"name": "__CPU__", "value": "cpu name string", "meaning": "Expands to the CPU name given with control program --cpu=cpu. Not defined if --cpu not supplied or ctc invoked directly. e.g. --cpu=tc49x => __CPU__ expands to tc49x.", "example": "int x = __CPU__;  /* only via cctc */", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__CPU_TC49X__", "value": "defined", "meaning": "Defined depending on --cpu=cpu (uppercased, prefixed __CPU_..__). For --cpu=tc49x => __CPU_TC49X__. Not defined if --cpu absent.", "example": "#ifdef __CPU_TC49X__", "usedForParser": true, "usedForCompatibilityLayer": true, "pattern": "__CPU_<CPU_UPPER>__"},
+    {"name": "__BUILD__", "value": "yymmddqq", "meaning": "Build number of the compiler (year, month, day, quarter in UTC).", "example": "long b = __BUILD__;", "usedForParser": false, "usedForCompatibilityLayer": false},
+    {"name": "__VERSION__", "value": "integer", "meaning": "Compiler version number. e.g. version 6.3r1 => 6003 (dot and revision omitted, minor in 3 digits).", "example": "#if __VERSION__ >= 6003", "usedForParser": false, "usedForCompatibilityLayer": true},
+    {"name": "__REVISION__", "value": "integer", "meaning": "Revision number of the compiler. Digits as-is; prototype/alpha/beta letters => -1. v1.0r1 => 1, v1.0rb => -1.", "example": "#if __REVISION__ > 0", "usedForParser": false, "usedForCompatibilityLayer": false},
+    {"name": "__DOUBLE_FP__", "value": "1", "meaning": "Expands to 1. Present in this toolset.", "example": "#ifdef __DOUBLE_FP__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__DSPC__", "value": "1", "meaning": "Indicates conformance to the DSP-C standard. Expands to 1.", "example": "#ifdef __DSPC__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__DSPC_VERSION__", "value": "200001L", "meaning": "DSP-C standard decimal version constant.", "example": "#if __DSPC_VERSION__ >= 200001L", "usedForParser": false, "usedForCompatibilityLayer": false},
+    {"name": "__FPU__", "value": "1", "meaning": "Defined (as 1) when an FPU is present for the selected core (i.e. --fp-model=+soft NOT used). Assembler sets it to 0 with --no-fpu.", "example": "#ifdef __FPU__ /* hardware FP present */ #endif", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__DOUBLE_FP__ / __FPU__ interplay", "value": "-", "meaning": "See --fp-model. Presence controls FP code paths in library headers such as math.h.", "example": "-", "usedForParser": true, "usedForCompatibilityLayer": false},
+    {"name": "__PRECISE_LIB_FP__", "value": "1", "meaning": "Defined (as 1) when --fp-model=-fastlib is used (precise floating-point library functions selected). Used by math.h. Otherwise not defined.", "example": "#ifdef __PRECISE_LIB_FP__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__PIC__", "value": "12", "meaning": "Defined as 12 when --pic=A12 is used. Otherwise not a macro.", "example": "#if defined(__PIC__) && __PIC__==12", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__PROF_ENABLE__", "value": "0 or 1", "meaning": "Expands to 1 if profiling is enabled (--profile), otherwise 0.", "example": "#if __PROF_ENABLE__", "usedForParser": true, "usedForCompatibilityLayer": false},
+    {"name": "__MISRAC_VERSION__", "value": "1998 | 2004 | 2012", "meaning": "MISRA C version used (--misrac-version). Default 2004.", "example": "#if __MISRAC_VERSION__ == 2012", "usedForParser": false, "usedForCompatibilityLayer": false},
+    {"name": "__SFRFILE__(cpu)", "value": "<sfr/regCPU.sfr>", "meaning": "Function-like macro. With --cpu=cpu expands to the used SFR filename incl. path and < >. __SFRFILE__(__CPU__) with --cpu=tc49x => <sfr/regtc49x.sfr>.", "example": "#include __SFRFILE__(__CPU__)", "usedForParser": true, "usedForCompatibilityLayer": true, "functionLike": true},
+    {"name": "__STDC__", "value": "1 or 0", "meaning": "ISO standard conformance level. 1 if --language (strict) set, else 0.", "example": "#if __STDC__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__STDC_VERSION__", "value": "201710L | 201112L | 199901L | 199409L", "meaning": "ISO C version: C17=201710L, C11=201112L, C99=199901L, C90=199409L. Follows --iso. Default C17.", "example": "#if __STDC_VERSION__ >= 201112L", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__STDC_HOSTED__", "value": "0", "meaning": "Always 0 (freestanding, not hosted).", "example": "#if !__STDC_HOSTED__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__STDC_NO_ATOMICS__", "value": "0", "meaning": "(C11/C17) Expands to 0: atomic types and <stdatomic.h> ARE supported.", "example": "#if !defined(__STDC_NO_ATOMICS__)", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__STDC_NO_THREADS__", "value": "1", "meaning": "(C11/C17) Expands to 1: <threads.h> is NOT supported.", "example": "#ifndef __STDC_NO_THREADS__", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__FILE__", "value": "\"filename\"", "meaning": "Current source file name. Cannot be undefined.", "example": "puts(__FILE__);", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__LINE__", "value": "int", "meaning": "Current source line number. Cannot be undefined.", "example": "int l = __LINE__;", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__DATE__", "value": "\"mmm dd yyyy\"", "meaning": "Compilation date.", "example": "puts(__DATE__);", "usedForParser": false, "usedForCompatibilityLayer": true},
+    {"name": "__TIME__", "value": "\"hh:mm:ss\"", "meaning": "Compilation time. Cannot be undefined.", "example": "puts(__TIME__);", "usedForParser": false, "usedForCompatibilityLayer": true},
+    {"name": "__EXCEPTIONS", "value": "defined", "meaning": "(C++ only) Defined when C++ exception handling is enabled (default in C++11/14; disabled by --no-exceptions).", "example": "#ifdef __EXCEPTIONS", "usedForParser": true, "usedForCompatibilityLayer": true},
+    {"name": "__cplusplus", "value": "per standard", "meaning": "(C++ only) Defined by cptc; value depends on --c++ level.", "example": "#ifdef __cplusplus", "usedForParser": true, "usedForCompatibilityLayer": true}
+  ],
+  "gccCompatibilityMacros": {
+    "enabledBy": "--language=+gcc (-Ag)",
+    "notes": "Enables gcc extensions incl. __FUNCTION__ expanding to the current function name; also affects statement expressions and other GNU features. See language_extensions.md."
+  },
+  "recommendedSeedForParser": {
+    "__CTC__": "1",
+    "__TASKING__": "1",
+    "__CORE_TC18__": "1",
+    "__STDC_VERSION__": "201710L",
+    "__STDC_HOSTED__": "0",
+    "__STDC_NO_ATOMICS__": "0",
+    "__STDC_NO_THREADS__": "1",
+    "__DOUBLE_FP__": "1",
+    "__DSPC__": "1",
+    "__DSPC_VERSION__": "200001L",
+    "__FPU__": "1 (if target has FPU)",
+    "comment": "Add __CPU__/__CPU_<X>__ and __SFRFILE__ only when the CAN Do It project sets a --cpu; add __PIC__=12 only for PIC builds; toggle __STDC_VERSION__ to match --iso."
+  }
+}

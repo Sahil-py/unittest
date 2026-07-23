@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SERVICES - implementations of the contracts declared in Core.
+
+    net8.0, not net8.0-windows: nothing here needs Windows APIs. File I/O, JSON and
+    the engine gateway are all platform-neutral. Widen this ONLY when a concrete
+    Windows dependency arrives, and say which in the commit.
+
+    Anything that must touch the WPF Application object (theme application, dialogs)
+    belongs in the app project, not here - that is presentation infrastructure
+    wearing a service's clothes.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CanDoIt.TestStudio.Services</RootNamespace>
+    <AssemblyName>CanDoIt.TestStudio.Services</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CanDoIt.TestStudio.Core\CanDoIt.TestStudio.Core.csproj" />
+  </ItemGroup>
+
+</Project>

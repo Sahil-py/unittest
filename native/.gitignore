@@ -1,0 +1,7 @@
+# Native build outputs
+build/
+*/x64/
+*/Debug/
+*/Release/
+*.user
+*.vcxproj.filters

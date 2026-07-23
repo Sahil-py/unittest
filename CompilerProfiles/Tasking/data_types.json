@@ -1,0 +1,76 @@
+{
+  "description": "Data type model (sizes, alignment, limits) for the TASKING TriCore C compiler. This is the ABI ground truth for CAN Do It's AST builder, stub/driver generators (argument marshaling) and any host<->target size assumptions. Sizes are in BITS unless a field says bytes. Endianness is little-endian.",
+  "architecture": "TriCore (TC1.8 / AURIX)",
+  "endianness": "little-endian",
+  "charSignedness": "signed by default; 'char' == 'signed char'. Option --uchar (-u) makes 'char' == 'unsigned char'.",
+  "bitfieldPlainIntSignedness": "unsigned by default; option --signed-bitfields makes plain int bit-fields signed.",
+  "criticalNote": "int is 32-bit but aligned to 16-bit (2 bytes), not 4. long is 32-bit. long long is 64-bit. Pointers are ALWAYS 32-bit regardless of memory qualifier. These differ from many host compilers where int is 4-byte aligned - the driver/stub generator must not assume natural 4-byte int alignment.",
+  "sizeofUnit": "sizeof returns size in BYTES. Use __bitsizeof(obj|type) operator to get size in BITS.",
+  "scalarTypes": [
+    {"type": "_Bool", "sizeBits": 8, "sizeBytes": 1, "alignBits": 8, "notes": "Boolean."},
+    {"type": "char / signed char", "sizeBits": 8, "sizeBytes": 1, "alignBits": 8, "limits": "[-128, 127]", "notes": "Signed by default (see --uchar)."},
+    {"type": "unsigned char", "sizeBits": 8, "sizeBytes": 1, "alignBits": 8, "limits": "[0, 255]"},
+    {"type": "short", "sizeBits": 16, "sizeBytes": 2, "alignBits": 16, "limits": "[-32768, 32767]"},
+    {"type": "unsigned short", "sizeBits": 16, "sizeBytes": 2, "alignBits": 16, "limits": "[0, 65535]"},
+    {"type": "int", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "limits": "[-2147483648, 2147483647]", "notes": "32-bit value but only 16-bit aligned."},
+    {"type": "unsigned int", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "limits": "[0, 4294967295]"},
+    {"type": "enum", "sizeBits": "8/16/32/64 (smallest suitable)", "sizeBytes": "1/2/4/8", "alignBits": "matches chosen type", "notes": "Compiler picks smallest of char/uchar/short/ushort/int/uint/long long/ulong long. Option --integer-enumeration forces 32-bit int enums."},
+    {"type": "long", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "limits": "[-2147483648, 2147483647]"},
+    {"type": "unsigned long", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "limits": "[0, 4294967295]"},
+    {"type": "long long", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "limits": "[-2^63, 2^63-1]", "notes": "64-bit value, 32-bit aligned."},
+    {"type": "unsigned long long", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "limits": "[0, 2^64-1]"},
+    {"type": "_Float16", "sizeBits": 16, "sizeBytes": 2, "alignBits": 16, "limits": "normalized 2^-14..65504; ~3 decimal digits; subnormals per FLT16_HAS_SUBNORM", "notes": "binary16 storage-only; promoted to float in expressions. 10/11-bit significand. Not supported by C++ compiler."},
+    {"type": "float", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "limits": "+/-[1.175E-38, 3.402E+38]", "notes": "23-bit significand (IEEE single)."},
+    {"type": "double", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "limits": "+/-[2.225E-308, 1.797E+308]", "notes": "52-bit significand (IEEE double)."},
+    {"type": "long double", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "notes": "Same as double (52-bit significand)."},
+    {"type": "pointer (to data or function)", "sizeBits": 32, "sizeBytes": 4, "alignBits": 32, "limits": "[0, 2^32-1]", "notes": "ALWAYS 32-bit, independent of __near/__far/__aN. Circular pointers (__circ) are the exception: 64-bit."}
+  ],
+  "complexAndImaginaryTypes": [
+    {"type": "_Imaginary float", "sizeBits": 32, "alignBits": 16},
+    {"type": "_Imaginary double", "sizeBits": 64, "alignBits": 32},
+    {"type": "_Imaginary long double", "sizeBits": 64, "alignBits": 32},
+    {"type": "_Complex float", "sizeBits": 64, "alignBits": 32, "notes": "real part + imaginary part"},
+    {"type": "_Complex double", "sizeBits": 128, "alignBits": 32, "notes": "real part + imaginary part"},
+    {"type": "_Complex long double", "sizeBits": 128, "alignBits": 32}
+  ],
+  "fractionalTypes": [
+    {"type": "__sfract", "sizeBits": 16, "sizeBytes": 2, "alignBits": 16, "format": "1 sign + 15 significand", "limits": "[-1, 1)", "alwaysSaturated": true},
+    {"type": "__fract", "sizeBits": 32, "sizeBytes": 4, "alignBits": 32, "format": "1 sign + 31 significand", "limits": "[-1, 1)", "alwaysSaturated": true},
+    {"type": "__laccum", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "format": "1 sign + 17 integral + 46 significand", "limits": "[-131072, 131072)", "alwaysSaturated": true, "notes": "__accum is a compatibility alias mapped to __laccum."}
+  ],
+  "packedTypes": [
+    {"type": "__packb / signed __packb", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "lanes": "4x signed char", "laneLimits": "[-128,127]"},
+    {"type": "unsigned __packb", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "lanes": "4x unsigned char", "laneLimits": "[0,255]"},
+    {"type": "__packhw / signed __packhw", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "lanes": "2x signed short", "laneLimits": "[-32768,32767]"},
+    {"type": "unsigned __packhw", "sizeBits": 32, "sizeBytes": 4, "alignBits": 16, "lanes": "2x unsigned short", "laneLimits": "[0,65535]"},
+    {"type": "__pack2hw / signed __pack2hw", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "lanes": "4x signed short", "laneLimits": "[-32768,32767]"},
+    {"type": "unsigned __pack2hw", "sizeBits": 64, "sizeBytes": 8, "alignBits": 32, "lanes": "4x unsigned short", "laneLimits": "[0,65535]"}
+  ],
+  "structUnionRules": {
+    "alignment": "Aligned to the alignment of the most restrictive member.",
+    "oneByteMembers": "A struct larger than 1 byte containing only 1-byte-aligned members is aligned on 2-byte boundaries.",
+    "sizeMultiple": "Size is an integral multiple of alignment; trailing padding added as needed.",
+    "memberPadding": "Padding inserted between members to satisfy each member's alignment.",
+    "halfwordPacking": "Structs/unions with no double/__circ/__laccum/pointer members are automatically halfword (2-byte) packed (TriCore allows 32-bit access on halfword boundaries).",
+    "wordPacking": "Structs/unions whose size is divisible by 64-bit (or containing such members) are word-packed to allow LD.D/ST.D. Whether LD.D/ST.D is used depends on --tradeoff (only for tradeoff 0,1,2).",
+    "pragmaPack": "#pragma pack 2 forces halfword packing (disables LD.D/ST.D copy optimization) for structs without double/__circ/__laccum/pointer members and no #pragma align>2. #pragma pack 0 restores default (no change to existing alignment).",
+    "sectionBaseAlignment": "On the stack or at a section start, a halfword-packed struct base becomes word-aligned due to minimum data-section/stack alignment."
+  },
+  "alignmentControls": {
+    "__unaligned": "Suppress alignment (1-byte for objects and non-bitfield members).",
+    "__packed__": "struct __packed__ marks all members __unaligned.",
+    "__attribute__((packed))": "same as __packed__.",
+    "__align(n) / aligned(n)": "Increase alignment to n (power of two). Lower-than-default ignored (warning). No effect on inlined code or (via --align/#pragma align) struct members.",
+    "commandLine": "--align (variables/functions), --code-section-alignment, --data-section-alignment."
+  },
+  "stackModel": {
+    "growth": "Grows from higher to lower addresses.",
+    "stackPointerAlignment": "8 bytes.",
+    "stackArgumentAlignment": "All stack-passed arguments aligned on a multiple of 4 bytes.",
+    "reference": "EABI section 2.2.2 Stack Frame Management."
+  },
+  "operators": {
+    "sizeof": "Size in bytes (standard).",
+    "__bitsizeof": "__bitsizeof(obj|type) returns size in bits (TASKING extension)."
+  }
+}

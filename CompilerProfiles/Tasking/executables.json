@@ -1,0 +1,145 @@
+{
+  "description": "Every executable in the TASKING SmartCode TriCore toolset, with role, invocation and I/O. Used by CAN Do It Compiler Launcher, Linker driver and Project Import.",
+  "environmentVariables": {
+    "CTCINC": "Additional include search path for the C compiler (ctc).",
+    "CPTCINC": "Additional include search path for the C++ compiler (cptc).",
+    "ASTCINC": "Additional include search path for the assembler (astc).",
+    "LIBTC1V1_8": "Default library search path(s) for the linker (ltc) for the TC1.8 architecture.",
+    "CTCCACHE": "Directory used by the compiler cache (option --cache) and expiretc.",
+    "PRODDIR": "Toolset installation directory (used in default paths, e.g. $(PRODDIR)/lib/tc18)."
+  },
+  "executables": [
+    {
+      "role": "ControlProgram",
+      "name": "cctc",
+      "purpose": "Driver that invokes the whole toolset (C++ compiler, C compiler, assembler, linker) to produce an absolute object file from C/C++/assembly input. Recommended command-line entry point. Auto-selects libraries and LSL files.",
+      "typicalCommandLine": "cctc [option]... [file]...",
+      "example": "cctc --core=tc1.8 --cpu=tc49x -g -O2 test.c -o test.elf",
+      "recognizedInputs": {
+        ".c": "C source -> C compiler",
+        ".cc/.cxx/.cpp/.C": "C++ source -> C++ compiler",
+        ".asm": "hand-written assembly -> assembler",
+        ".src": "compiled assembly -> assembler",
+        ".o": "object -> linker",
+        ".a": "library -> linker",
+        ".out": "linked object -> linker locate phase (only one allowed)",
+        ".lsl": "linker script -> linker"
+      },
+      "outputs": [".elf", ".map", "intermediate .src/.o (removed unless --keep-temporary-files)"],
+      "passThroughOptions": {
+        "--pass-c / -Wc": "pass option to C compiler",
+        "--pass-c++ / -Wcp": "pass option to C++ compiler",
+        "--pass-assembler / -Wa": "pass option to assembler",
+        "--pass-linker / -Wl": "pass option to linker"
+      },
+      "unitTestingRelevance": "PRIMARY. CAN Do It should invoke cctc for compiling and linking test harnesses; use --pass-* to inject compiler/linker options the driver does not expose."
+    },
+    {
+      "role": "CCompiler",
+      "name": "ctc",
+      "purpose": "C compiler. Compiles a single C module to a .src TASKING assembly file. Frontend (preprocess/scan/parse/MIL) + backend (instruction select/schedule/register alloc/codegen).",
+      "typicalCommandLine": "ctc [option]... [file]...",
+      "example": "ctc --core=tc1.8 -g -O2 -o test.src test.c",
+      "defaultOutput": ".src (assembly). Object files are produced by the assembler.",
+      "inputs": [".c", ".mil", ".ms"],
+      "outputs": [".src", ".mil (with --mil)", ".d (with --dep-file)", ".pre (preprocessed)"],
+      "unitTestingRelevance": "Used indirectly through cctc. Direct invocation useful for --check (syntax only), --preprocess (macro expansion inspection) and --mil (whole-program info)."
+    },
+    {
+      "role": "CppCompiler",
+      "name": "cptc",
+      "purpose": "C++ compiler (front-end for the C compiler). Accepts ISO/IEC 14882:2011/2014 plus the C compiler language extensions. Emits intermediate C (.ic).",
+      "typicalCommandLine": "cptc [option]... [file]...",
+      "example": "cptc --c++=14 -I myinclude test.cc",
+      "outputs": [".ic (intermediate C)"],
+      "unitTestingRelevance": "Only needed for C++ units. TriCore-specific extensions largely shared with C compiler."
+    },
+    {
+      "role": "Assembler",
+      "name": "astc",
+      "purpose": "Assembler. Translates .src/.asm to relocatable ELF object files (.o). Also assembles compiler-generated intermediate assembly.",
+      "typicalCommandLine": "astc [option]... [file]...",
+      "example": "astc -o test.o test.src",
+      "inputs": [".src", ".asm"],
+      "outputs": [".o", ".lst (with --list-file)"],
+      "preprocessor": "TASKING assembler preprocessor (default) or none (--preprocessor-type).",
+      "unitTestingRelevance": "Compiler-generated .src is always assembled case-sensitive. Rarely invoked directly for unit testing."
+    },
+    {
+      "role": "Linker",
+      "name": "ltc",
+      "purpose": "Combined linker/locator. Phase 1 links .o/.a into a single relocatable .out. Phase 2 assigns absolute addresses using an LSL script and produces an absolute .elf. Can link/locate all cores of a board simultaneously.",
+      "typicalCommandLine": "ltc [option]... [file]...",
+      "example": "ltc -o test.elf -dextmem.lsl -ddefault.lsl --map-file test.o -Lpath/lib/tc1 -lc -lfp -lrt",
+      "inputs": [".o", ".a", ".out", ".lsl"],
+      "outputs": [".elf", ".out (incremental)", ".map/.mapxml", "Intel Hex/SREC/BIN (via --chip-output/--output)"],
+      "requiresLslScript": true,
+      "unitTestingRelevance": "PRIMARY for building runnable test executables. LSL file + libraries must be supplied (cctc does this automatically). Options like --extern force startup extraction; --map-file aids symbol resolution."
+    },
+    {
+      "role": "Archiver/Librarian",
+      "name": "artc",
+      "purpose": "Archiver. Creates and maintains .a libraries of relocatable object modules (.o).",
+      "typicalCommandLine": "artc key_option [sub_option...] library [object...]",
+      "example": "artc -r mylib.a a.o b.o",
+      "keyOptions": ["-r replace/add/create", "-d delete", "-x extract", "-t print TOC", "-m move", "-p dump"],
+      "unitTestingRelevance": "Used to bundle stub/mock object files into a test support library."
+    },
+    {
+      "role": "MakeUtility",
+      "name": "amk",
+      "purpose": "Parallel make utility. Executes commands directly (no external shell), handles white-space paths, supports parallelism. Default make used by Eclipse.",
+      "typicalCommandLine": "amk [option]... [target]...",
+      "unitTestingRelevance": "Optional. CAN Do It can generate its own build steps and call cctc directly."
+    },
+    {
+      "role": "MakeUtility (legacy)",
+      "name": "mktc",
+      "purpose": "Legacy make utility for backward compatibility. Not recommended for new projects.",
+      "typicalCommandLine": "mktc [option]... [target]...",
+      "unitTestingRelevance": "None for new work."
+    },
+    {
+      "role": "EclipseConsole",
+      "name": "eclipsec",
+      "purpose": "Eclipse console utility. Headless builds and makefile generation from the command line without starting the IDE.",
+      "typicalCommandLine": "eclipsec [option]...",
+      "unitTestingRelevance": "Useful for importing existing Eclipse project settings during Project Import."
+    },
+    {
+      "role": "ObjectDumper",
+      "name": "hldumptc",
+      "purpose": "High Level Language object dumper. Dumps information about an absolute .elf: disassembly with HLL source intermixing, HLL symbol display, static/global symbol listing.",
+      "typicalCommandLine": "hldumptc [option]... file.elf",
+      "unitTestingRelevance": "Useful for verifying symbol layout, section placement and for coverage/address resolution."
+    },
+    {
+      "role": "Utility",
+      "name": "elfpatch",
+      "purpose": "Change section names, modify data references and/or ELF symbol names in a relocatable .o, .out or .a. Driven by EPF/DRM/SRF command files (see cctc --command-file / --data-reference-modification-file / --symbol-renaming-file).",
+      "typicalCommandLine": "elfpatch [option]... file",
+      "unitTestingRelevance": "Powerful for STUB/MOCK injection: redirect a data reference or rename a function symbol to a test double without recompiling the module under test."
+    },
+    {
+      "role": "Utility",
+      "name": "elfstrip",
+      "purpose": "Strip debug sections and/or note sections from an absolute .elf or relocatable .o.",
+      "typicalCommandLine": "elfstrip [option]... file",
+      "unitTestingRelevance": "Optional post-processing."
+    },
+    {
+      "role": "Utility",
+      "name": "expiretc",
+      "purpose": "Limit the size/age of the compiler cache directory (CTCCACHE).",
+      "typicalCommandLine": "expiretc [option]... [directory]",
+      "unitTestingRelevance": "Cache maintenance only."
+    },
+    {
+      "role": "Utility",
+      "name": "proftool",
+      "purpose": "Utility used by the TASKING Profiler perspective in Eclipse to display profiling information.",
+      "typicalCommandLine": "proftool [option]...",
+      "unitTestingRelevance": "None for unit testing."
+    }
+  ]
+}

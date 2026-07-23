@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    THE ONLY PROJECT IN THE PRODUCT THAT MAY CONTAIN DllImport.
+
+    This is enforced by an architecture test, and it is the single most valuable rule in
+    the managed codebase. Here is why:
+
+      MIGRATION INSURANCE. can_do_it targets .NET Framework 4.8 today and will move to
+      .NET 8/10 (or off WinForms entirely) later. If DllImport declarations were scattered
+      across 40 forms - as the existing 16 Win32 P/Invokes already are - then the engine
+      binding would be welded to the WinForms app and would migrate WITH it, tangled up in
+      ClickOnce, OpenTK, and the ASAM XIL problem.
+
+      Isolated here, the engine's migration blast radius is exactly ONE PROJECT.
+
+    MULTI-TARGETING is the mechanism that makes that real: this library builds for BOTH
+    net48 and net8.0 from one source. So on the day the UI migrates, the interop layer
+    ALREADY works on the other side. A WinForms WinExe cannot do this; a class library can.
+
+    That is the whole 10-year insurance policy, and it costs one .csproj.
+  -->
+
+  <PropertyGroup>
+    <!-- net48: what can_do_it runs on today.
+         net8.0: what it will run on tomorrow. Same source, same binary contract.
+         The native DLL does not know or care - it is a flat C ABI. -->
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+
+    <RootNamespace>CanDoIt.Engine.Interop</RootNamespace>
+    <AssemblyName>CanDoIt.Engine.Interop</AssemblyName>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>              <!-- net48 has no nullable annotations -->
+    <ImplicitUsings>disable</ImplicitUsings>  <!-- explicit usings: net48 does not have them -->
+
+    <!-- x64 only. Engine.dll is x64; a 32-bit host would fail with BadImageFormatException. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64;AnyCPU</Platforms>
+
+    <!-- Unsafe is NOT enabled. If we ever need it, that is a decision to make
+         deliberately - not something that quietly creeps in. -->
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Deterministic builds (invariant D1). -->
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>

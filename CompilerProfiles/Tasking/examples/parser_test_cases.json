@@ -1,0 +1,222 @@
+{
+  "description": "Machine-readable feature examples for the TASKING TriCore compiler. Seeds the CAN Do It Parser/AST-Builder test suite. Each case: id, feature, input (C source), expectedParserBehavior, expectedAst (compact sketch), notes.",
+  "astNotation": "Compact: Node{key:value, children...}. quals=type/decl qualifiers, attrs=attributes, placement=absolute/section metadata. Illustrative, not a fixed schema.",
+  "cases": [
+    {
+      "id": "dt-fract",
+      "feature": "__fract fractional type",
+      "input": "__fract f, f1, f2;\nvoid g(void){ f1 = 0.5; f2 = 0.242; f = f1 * f2; }",
+      "expectedParserBehavior": "Recognize __fract as a 32-bit (Q31) saturating fixed-point arithmetic type. Fractional constants 0.5/0.242 typed as __fract. '*' is a saturating fractional multiply.",
+      "expectedAst": "TU > VarDecl{f, type:__fract} VarDecl{f1} VarDecl{f2}; FuncDef{g} > Assign{f1, FloatConst(0.5):__fract} ... BinOp{*, f1, f2}:__fract(saturating)",
+      "notes": "sizeof(__fract)==4, align 4. See data_types.json fractionalTypes."
+    },
+    {
+      "id": "dt-packb",
+      "feature": "__packb packed SIMD type",
+      "input": "__packb add4(__packb a, __packb b){ return a + b; }",
+      "expectedParserBehavior": "Recognize __packb as 32-bit, 4x signed char lanes. '+' is a lane-wise add (maps to add.b). Params/return typed __packb.",
+      "expectedAst": "FuncDef{add4, ret:__packb, params:[a:__packb,b:__packb]} > Return{ BinOp{+, a, b}:__packb(lanewise) }",
+      "notes": "sizeof==4, align 2. Lane access via __extractbyteN/__insertbyteN intrinsics."
+    },
+    {
+      "id": "dt-float16",
+      "feature": "_Float16 half precision",
+      "input": "_Float16 h; float f;\nvoid g(void){ f = h; h = 1.0f; }",
+      "expectedParserBehavior": "Recognize _Float16 as 16-bit storage type. In expressions it is promoted to float; conversions float<->_Float16 are explicit nodes (runtime __f_hptof/__f_ftohp or HW).",
+      "expectedAst": "VarDecl{h, type:_Float16} VarDecl{f, type:float}; Assign{f, Convert(_Float16->float, h)} Assign{h, Convert(float->_Float16, 1.0f)}",
+      "notes": "sizeof==2. Not supported by C++ compiler."
+    },
+    {
+      "id": "dt-bitsizeof",
+      "feature": "__bitsizeof operator",
+      "input": "int n = __bitsizeof(int);",
+      "expectedParserBehavior": "Parse __bitsizeof as a sizeof-like unary operator returning size in BITS (32 for int).",
+      "expectedAst": "VarDecl{n, type:int, init: BitSizeOf(type:int) => 32}",
+      "notes": "Distinct from sizeof (bytes)."
+    },
+    {
+      "id": "dt-unaligned",
+      "feature": "__unaligned qualifier / pointer",
+      "input": "struct { char c; __unaligned int i; } s;\n__unaligned int * up = &s.i;",
+      "expectedParserBehavior": "Member i has 1-byte alignment (offset 1). up is a pointer-to-unaligned-int. Converting unaligned->aligned pointer would warn (except dest char/void).",
+      "expectedAst": "RecordDecl{s} > FieldDecl{c:char, off:0} FieldDecl{i:int, quals:[__unaligned], off:1}; VarDecl{up, type: ptr(unaligned int)}",
+      "notes": "Layout-affecting; preserve for offsetof/sizeof."
+    },
+    {
+      "id": "dt-packed-struct",
+      "feature": "__packed__ / __attribute__((packed))",
+      "input": "struct __packed__ { char c; int * i; } s1;",
+      "expectedParserBehavior": "All members marked __unaligned; no padding. Equivalent to per-member __unaligned. Model no-gap layout.",
+      "expectedAst": "RecordDecl{s1, attrs:[packed]} > FieldDecl{c:char, off:0} FieldDecl{i:ptr(int), quals:[__unaligned], off:1}",
+      "notes": "sizeof == 1 + 4 = 5 (no padding)."
+    },
+    {
+      "id": "dt-sat",
+      "feature": "__sat saturating int qualifier",
+      "input": "__sat int si = 0x7FFFFFFF; int i = 0x12345;\nvoid g(void){ (void)(si + i); }",
+      "expectedParserBehavior": "si is a saturating int. si + i performs a saturated addition yielding a saturated int; __sat propagates like unsigned.",
+      "expectedAst": "VarDecl{si, type:int, quals:[__sat]}; BinOp{+, si, i}:__sat int (saturating)",
+      "notes": "Only valid on int. Overridable with casts."
+    },
+    {
+      "id": "dt-circ",
+      "feature": "__circ circular buffer/pointer",
+      "input": "static __fract __circ buf[10];\n__fract __circ * p = buf;",
+      "expectedParserBehavior": "buf is a circular buffer (base aligned to access width). p is a 64-bit circular pointer; pointer arithmetic wraps at buffer limits; integer indexing does not wrap.",
+      "expectedAst": "VarDecl{buf, type: array[10] of __fract, quals:[__circ], storage:static}; VarDecl{p, type: circptr(__fract), sizeof:8}",
+      "notes": "Auto (non-static) circular buffers illegal. sizeof(circ ptr)==8."
+    },
+    {
+      "id": "mem-near-far",
+      "feature": "__near / __far memory qualifiers",
+      "input": "int __near v;\n__far int * g;\nint __near * p;\nvoid main(void){ g = p; }",
+      "expectedParserBehavior": "Attach placement metadata (near/far) to definitions v and to pointer target spaces. Pointers are 32-bit so g=p is legal. Qualifiers are NOT part of the type for typedef/cast/member purposes.",
+      "expectedAst": "VarDecl{v, type:int, placement:near}; VarDecl{g, type: ptr(int){targetSpace:far}, size:4}; VarDecl{p, type: ptr(int){targetSpace:near}, size:4}; Assign{g,p} // allowed",
+      "notes": "For host testing, drop placement. See memory_qualifiers.json."
+    },
+    {
+      "id": "mem-at",
+      "feature": "__at() absolute placement",
+      "input": "unsigned char Display[80*24] __at(0x2000);\nvoid f(void) __at(0xa0001000){ __nop(); }",
+      "expectedParserBehavior": "Place Display at 0x2000 and f at 0xa0001000 in absolute sections (default section name). Address must be a constant expression; globals/functions only.",
+      "expectedAst": "VarDecl{Display, type: array[1920] of uchar, placement:{absolute:0x2000}}; FuncDef{f, placement:{absolute:0xa0001000}} > Call{__nop}",
+      "notes": "For memory-mapped tests, back the address with real storage. See keywords.json."
+    },
+    {
+      "id": "mem-sfrbit",
+      "feature": "__sfrbit32 SFR bit-field",
+      "input": "typedef struct { unsigned __sfrbit32 LCK:1; unsigned __sfrbit32 PW:15; unsigned __sfrbit32 TCVI:16; } Bits;",
+      "expectedParserBehavior": "Recognize __sfrbit32 as a 32-bit-access bit-field qualifier (valid only on int bit-fields). Struct zero-padded to a full word, word-aligned.",
+      "expectedAst": "RecordDecl{Bits, align:4, size:4} > BitField{LCK:1,acc:32} BitField{PW:15,acc:32} BitField{TCVI:16,acc:32}",
+      "notes": "Common in SFR headers. Access width can be ignored functionally on host but affects padding."
+    },
+    {
+      "id": "mem-coreassoc",
+      "feature": "core association qualifier + pragma",
+      "input": "#pragma data_core_association clone\n__near int var_1;\n#pragma data_core_association default\n__near int var_2;",
+      "expectedParserBehavior": "var_1 gets clone association -> section .zbss.clone.<mod>.var_1; var_2 default -> .zbss.<mod>.var_2 (no .share). Association is metadata, not type.",
+      "expectedAst": "VarDecl{var_1, type:int, placement:near, coreAssoc:clone, section:'.zbss.clone...'}; VarDecl{var_2, type:int, placement:near, coreAssoc:default}",
+      "notes": "Multi-core only. Ignore for host functional tests."
+    },
+    {
+      "id": "fn-inline",
+      "feature": "inline / __noinline",
+      "input": "inline unsigned abs1(int v){ return v<0?-v:v; }\n__noinline unsigned abs2(int v){ return v<0?-v:v; }",
+      "expectedParserBehavior": "abs1 forced-inline (TASKING inline == always-inline; must be defined in the calling module). abs2 never inlined. Both normal functions in the AST.",
+      "expectedAst": "FuncDef{abs1, spec:[inline(always)]}; FuncDef{abs2, spec:[noinline]}",
+      "notes": "When instrumenting for coverage, prefer noinline / --optimize=-inline so functions stay addressable."
+    },
+    {
+      "id": "fn-interrupt",
+      "feature": "__interrupt() with __vector_table",
+      "input": "int c;\nvoid __interrupt(0x30) __vector_table(1) transmit(void){ c = 1; }",
+      "expectedParserBehavior": "transmit is an ISR: void(void), vector 0x30, assigned to core-1 vector table. Emits section .text.inttab1.intvec.030 with RFE epilogue. For host driver, expose as plain void transmit(void).",
+      "expectedAst": "FuncDef{transmit, ret:void, params:[], isr:{kind:interrupt, vector:0x30, vectorTable:[1]}, section:'.text.inttab1.intvec.030'}",
+      "notes": "Vector/table are metadata. See keywords.json interrupt family."
+    },
+    {
+      "id": "fn-trap-syscall",
+      "feature": "__trap(6) + __syscallfunc + #pragma alias",
+      "input": "#pragma alias syscall_a=trap6\n__syscallfunc(1) int syscall_a(int,int);\nint __trap(6) trap6(int a,int b){ int t=__get_tin(); return t==1? a+b : a-b; }",
+      "expectedParserBehavior": "syscall_a is a class-6 syscall with TIN 1; a call to it raises trap class 6 routed (via alias) to trap6. trap6 is the class-6 handler and may take args/return a value; __get_tin() yields the TIN.",
+      "expectedAst": "AliasDecl{syscall_a->trap6}; FuncDecl{syscall_a, syscall:{tin:1}}; FuncDef{trap6, trap:{class:6}} > Call{__get_tin} ...",
+      "notes": "On host, redirect syscall_a calls to trap6 and inject TIN. See keywords.json."
+    },
+    {
+      "id": "fn-stackparm",
+      "feature": "__stackparm calling convention",
+      "input": "void __stackparm stack_func(int);\ntypedef __stackparm void (*SFP)(int);",
+      "expectedParserBehavior": "stack_func uses the stack calling model (all args on stack); its function-pointer type carries __stackparm; taking &stack_func sets pointer LSB. SFP is a __stackparm function pointer type.",
+      "expectedAst": "FuncDecl{stack_func, callconv:stackparm}; TypedefDecl{SFP, type: ptr(func(int)->void){callconv:stackparm}}",
+      "notes": "Not in C++ compiler. Honor for on-target indirect calls."
+    },
+    {
+      "id": "attr-weak-alias",
+      "feature": "__attribute__((weak, alias))",
+      "input": "void __f(){}\nvoid f() __attribute__((weak, alias(\"__f\")));",
+      "expectedParserBehavior": "Declare f as a weak alias of __f. Symbol f resolves to __f unless overridden; weak binding allows user override without duplicate-symbol errors.",
+      "expectedAst": "FuncDef{__f}; FuncDecl{f, attrs:[weak, alias('__f')], binding:weak, aliasTarget:'__f'}",
+      "notes": "Key for stub/mock override. See attributes.json."
+    },
+    {
+      "id": "attr-section",
+      "feature": "__attribute__((section))",
+      "input": "void foobar(void) __attribute__((section(\".text.foobar\")));\nint baz __attribute__((section(\".zbss.baz\")));",
+      "expectedParserBehavior": "Place foobar in .text.foobar and baz in .zbss.baz verbatim (GNU style, no EABI prefix added).",
+      "expectedAst": "FuncDecl{foobar, section:'.text.foobar'}; VarDecl{baz, section:'.zbss.baz'}",
+      "notes": "You must supply the correct EABI prefix yourself."
+    },
+    {
+      "id": "attr-overloadable",
+      "feature": "__attribute__((overloadable))",
+      "input": "int f(int) __attribute__((overloadable));\nint f(double) __attribute__((overloadable));\nint g(void){ return f(1) + f(1.0); }",
+      "expectedParserBehavior": "Allow two functions named f with different prototypes. Resolve each call by best argument match: f(1)->f(int), f(1.0)->f(double). Ambiguity or no-match => error.",
+      "expectedAst": "OverloadSet{f} > FuncDecl{f(int)} FuncDecl{f(double)}; Call{f, args:[IntConst]}->f(int); Call{f, args:[DoubleConst]}->f(double)",
+      "notes": "Direct calls only; a normal same-named function would take precedence."
+    },
+    {
+      "id": "prag-pack",
+      "feature": "#pragma pack 2",
+      "input": "#pragma pack 2\ntypedef struct { unsigned char uc1; unsigned int ui1; unsigned short us1; } P;\n#pragma pack 0",
+      "expectedParserBehavior": "Halfword-pack the struct (disable LD.D/ST.D copy optimization). Members placed at minimum halfword alignment; compute reduced padding for sizeof/offsetof.",
+      "expectedAst": "RecordDecl{P, pack:2} > FieldDecl{uc1:uchar,off:0} FieldDecl{ui1:uint,off:2} FieldDecl{us1:ushort,off:6}",
+      "notes": "Layout-affecting; must preserve. #pragma pack 0 restores default."
+    },
+    {
+      "id": "prag-section-rename",
+      "feature": "#pragma section renaming",
+      "input": "#pragma section all \"rename_1\"\nint x;\n#pragma section code \"rename_2\"\nvoid fn(void){}",
+      "expectedParserBehavior": "x's data section becomes .zdata.rename_1 (or per type prefix); fn's code section becomes .text.rename_2. Module/symbol name dropped unless section_name_with_module/symbol.",
+      "expectedAst": "VarDecl{x, section:'.zdata.rename_1'}; FuncDef{fn, section:'.text.rename_2'}",
+      "notes": "Section naming metadata. See pragmas.json / linker.md."
+    },
+    {
+      "id": "intr-min",
+      "feature": "intrinsic __min",
+      "input": "int x; void g(void){ x = __min(4,5); }",
+      "expectedParserBehavior": "Recognize __min as an intrinsic (int __min(int,int)). No library symbol; on host provide a stub (return a<b?a:b). Fold when args constant if desired.",
+      "expectedAst": "Assign{x, CallIntrinsic{__min, args:[4,5]}:int}",
+      "notes": "Inlines to 'min' instruction on target. See intrinsic_functions.json."
+    },
+    {
+      "id": "intr-mtcr",
+      "feature": "intrinsic __mfcr/__mtcr (CSFR access)",
+      "input": "#include \"sfr/regtc49x.sfr\"\nint get_bhv(void){ return __mfcr(BHV); }",
+      "expectedParserBehavior": "Recognize __mfcr(int)->int reading a Core SFR. BHV resolves from the SFR file. On host, emulate CSFR read.",
+      "expectedAst": "FuncDef{get_bhv} > Return{ CallIntrinsic{__mfcr, args:[BHV]}:int }",
+      "notes": "Requires SFR header for symbol BHV. See intrinsic_functions.json registerHandling."
+    },
+    {
+      "id": "intr-getputbit",
+      "feature": "__getbit/__putbit macros",
+      "input": "int * bw;\nvoid foo(void){ if(__getbit(bw,2)){ __putbit(0,bw,2);} __putbit(1,bw,0); }",
+      "expectedParserBehavior": "Expand __getbit(a,off) -> __extru(*a,off,1) and __putbit(v,a,off) -> __imaskldmst(a,v,off,1) (macros). Then treat inner names as intrinsics.",
+      "expectedAst": "If{ CallIntrinsic{__extru, [Deref(bw),2,1]} } > Call{__imaskldmst,[bw,0,2,1]}; Call{__imaskldmst,[bw,1,0,1]}",
+      "notes": "These two are macros and can be redirected via a header. Operands must be word-aligned."
+    },
+    {
+      "id": "asm-inline",
+      "feature": "__asm() inline assembly",
+      "input": "int in1,in2,out;\nvoid mul32(void){ __asm(\"mul %0,%1,%2\":\"=d\"(out):\"d\"(in1),\"d\"(in2)); }",
+      "expectedParserBehavior": "Parse __asm with template string 'mul %0,%1,%2', outputs [(=d,out)], inputs [(d,in1),(d,in2)], no clobbers. Do NOT interpret assembly text. Record operand constraints and read/write effects.",
+      "expectedAst": "FuncDef{mul32} > AsmStmt{template:'mul %0,%1,%2', outputs:[{constraint:'=d', expr:out}], inputs:[{constraint:'d', expr:in1},{constraint:'d', expr:in2}], clobbers:[]}",
+      "notes": "Opaque body. Functions containing __asm may need manual stubbing on host. See parser_notes.md §7."
+    },
+    {
+      "id": "cpp-macro-guard",
+      "feature": "conditional compilation with predefined macros",
+      "input": "#ifdef __FPU__\nfloat fast_path(float a){ return a*a; }\n#endif\n#if __STDC_VERSION__ >= 201112L\n_Static_assert(1, \"c11\");\n#endif",
+      "expectedParserBehavior": "With the seed set, __FPU__ defined (FPU target) so fast_path is parsed; __STDC_VERSION__==201710L (C17 default) so the _Static_assert branch is taken.",
+      "expectedAst": "FuncDef{fast_path}; StaticAssert{cond:1, msg:'c11'}",
+      "notes": "Seed macros per predefined_macros.json. Toggle __STDC_VERSION__ to match --iso."
+    },
+    {
+      "id": "align-attr",
+      "feature": "__align / aligned attribute",
+      "input": "__align(4) int gv;",
+      "expectedParserBehavior": "Increase alignment of gv to 4 (default would be 2). Record alignment on the symbol.",
+      "expectedAst": "VarDecl{gv, type:int, align:4}",
+      "notes": "Power of two; lower-than-default ignored with warning."
+    }
+  ]
+}

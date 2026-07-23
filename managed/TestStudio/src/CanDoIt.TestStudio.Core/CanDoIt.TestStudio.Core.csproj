@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CORE - domain models, service contracts, and nothing else.
+
+    THE RULE THAT DEFINES THIS PROJECT: Core references NOTHING. Not WPF, not the engine,
+    not a NuGet package. It is the vocabulary that ViewModels and Services both speak, and
+    the seam that lets either be replaced or faked in a test.
+
+    The moment Core acquires a dependency, that dependency becomes mandatory for every
+    consumer, and the seam closes. There is an architecture test asserting this.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CanDoIt.TestStudio.Core</RootNamespace>
+    <AssemblyName>CanDoIt.TestStudio.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

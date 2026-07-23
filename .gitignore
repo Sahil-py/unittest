@@ -1,0 +1,57 @@
+# ---- Build outputs (everything here is regenerated from source) ----
+[Bb]in/
+[Oo]bj/
+build/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+*.pdb
+*.ilk
+*.ipch
+*.obj
+*.lib
+*.exe
+*.dll
+
+# ---- Visual Studio / Rider ----
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.cache.json
+
+# ---- .NET ----
+project.lock.json
+*.nupkg
+*.snupkg
+**/packages/*
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# ---- Corpus build artifacts (keep the sources, drop what the Makefile produces) ----
+corpus/**/build/
+corpus/**/*.o
+corpus/**/.candoit/
+
+# ---- Logs / temp ----
+*.log
+*.tmp
+*.temp
+desktop.ini
+
+# ---- Proprietary / customer data must never be committed to this public repo ----
+*.cdd
+*.dbc
+*.can
+*.a2l
+*.arxml

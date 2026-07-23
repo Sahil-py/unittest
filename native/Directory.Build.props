@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CanDoIt Native Engine - shared build settings for EVERY C++ project under native/.
+
+  WHY THIS FILE EXISTS
+  ====================
+  MSBuild auto-imports the nearest Directory.Build.props walking up from each .vcxproj.
+  So every project under native/ inherits these settings automatically - no per-project
+  configuration, and therefore no drift.
+
+  This is deliberate. NativeEngineReview.md 12 (risk #7, CRT mismatch) and 11 (rule 2):
+  nine .vcxproj files WILL drift apart if each carries its own settings. That is not a
+  hypothesis, it is a certainty. One file, one source of truth.
+
+  DO NOT set these in an individual project's Properties dialog. Change them here.
+-->
+<Project>
+
+  <!-- ============================================================
+       Language + toolset
+       ============================================================ -->
+  <PropertyGroup>
+    <!-- NOTE: LanguageStandard is ClCompile ITEM METADATA, not a project property.
+         Setting it here in a PropertyGroup silently does nothing. It lives in the
+         ItemDefinitionGroup below. (Caught by actually building - not by reading.) -->
+    <PlatformToolset>v143</PlatformToolset>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+
+    <!-- x64 only. The C# app is PlatformTarget=x64; a 32-bit engine would fail to load
+         with BadImageFormatException. Win32 configs are removed from every project. -->
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+
+  <!-- ============================================================
+       Output layout - everything lands in one predictable place
+       ============================================================ -->
+  <PropertyGroup>
+    <NativeRoot>$(MSBuildThisFileDirectory)</NativeRoot>
+    <OutDir>$(NativeRoot)build\$(Configuration)\</OutDir>
+
+    <!-- $(MSBuildProjectName), NOT $(ProjectName): Directory.Build.props is imported very
+         early, before Microsoft.Cpp.props defines ProjectName. Using ProjectName here
+         silently yields an EMPTY string, so every project shares one obj dir and MSVC
+         warns MSB8028 (incorrect clean/rebuild). Caught by building, not by reading. -->
+    <IntDir>$(NativeRoot)build\obj\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+
+    <!-- The published ABI contract. Every project can #include <candoit_abi.h>. -->
+    <AbiIncludeDir>$(NativeRoot)include</AbiIncludeDir>
+
+    <!-- PUBLIC include dirs, one per static library.
+         Each library exposes ONLY include/<lib>/ ; its src/ headers stay private.
+         That split is what makes the CI include-graph lint meaningful (Review W4):
+         a library can only be #included through its public surface.
+         Add a line here as each library is created. -->
+    <NativeIncludeDirs>$(NativeRoot)Core\include;$(NativeRoot)Profile\include;$(NativeRoot)Frontend\include;$(NativeRoot)Semantic\include;$(NativeRoot)Analysis\include;$(NativeRoot)Generation\include;$(NativeRoot)Strategy\include;$(NativeRoot)TestGen\include;$(NativeRoot)TestModel\include;$(NativeRoot)Coverage\include;$(NativeRoot)Expansion\include;$(NativeRoot)Selection\include;$(NativeRoot)Reporting\include;$(NativeRoot)Execution\include;$(NativeRoot)Environment\include;$(NativeRoot)Product\include;$(NativeRoot)ProductAdapter\include;$(NativeRoot)BuildOrchestrator\include;$(NativeRoot)BuildApi\include;$(NativeRoot)History\include;$(NativeRoot)Cbt\include</NativeIncludeDirs>
+    <!-- M3: ;$(NativeRoot)Profile\include
+         M4: ;$(NativeRoot)Frontend\include   (TASKING frontend: preprocessor/lexer/parser/AST)
+         M5: ;$(NativeRoot)Semantic\include   (semantic analysis: symbols/scopes/resolution)
+         M7: ;$(NativeRoot)Analysis\include
+         M8: ;$(NativeRoot)Generation\include -->
+  </PropertyGroup>
+
+  <!-- ============================================================
+       Compiler settings (all configurations)
+       ============================================================ -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- C++20. Chosen once; we do not chase the standard. -->
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+
+      <!-- Strict, standards-conforming C++. /permissive- disables MSVC's historical
+           non-conformance; without it, code compiles here that compiles nowhere else. -->
+      <ConformanceMode>true</ConformanceMode>
+
+      <!-- Warnings are errors. On a 10-year codebase, a warning you tolerate is a
+           warning you will have 4,000 of. There is no "we'll clean it up later". -->
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+
+      <!-- STATIC CRT (/MT, /MTd).
+           Two reasons, both important:
+             1. No VC++ redistributable to ship with a commercial product.
+             2. It is SAFE precisely because the flat C ABI never passes a CRT object
+                across the boundary (ABI.md 5). Native allocates, native frees.
+           If a third-party dependency ever demands /MD, that is a decision to escalate,
+           not to quietly change here. -->
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+
+      <AdditionalIncludeDirectories>$(AbiIncludeDir);$(NativeIncludeDirs);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+
+      <!-- No precompiled headers. They hide include-graph mistakes, and the include
+           lint (NativeEngineReview W4) needs to see the real #include edges. -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+
+      <!-- Deterministic builds: no __DATE__/__TIME__ leaking into binaries (D1). -->
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+
+    <Link>
+      <!-- /DEBUG even in Release: symbols ship separately (PDB), not in the DLL.
+           You will want them the first time a customer reports a crash. -->
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- ============================================================
+       Debug
+       ============================================================ -->
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;CDI_DEBUG=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <!-- ============================================================
+       Release
+       ============================================================ -->
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;CDI_DEBUG=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- LTCG deliberately OFF for now. It makes Release links very slow across many
+           static libs (NativeEngineReview 12, risk #12). Turn it on when we measure a
+           reason to, not by default. -->
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+
+</Project>

@@ -1,0 +1,105 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!--
+    ============================================================================
+      SHARED DESIGN TOKENS - Stage 5.1 §14
+      Typography, spacing, sizing, shape, motion.
+
+      THIS FILE CONTAINS NO COLOURS, AND THAT IS THE POINT.
+
+      Stage 5.1 §1 requires the two themes to differ ONLY in colour: identical
+      spacing, typography, sizing and layout, so muscle memory survives a theme
+      switch and only one geometry is ever tested.
+
+      Stating that as a rule would leave it to discipline. Putting every geometry
+      value in a dictionary that is NEVER swapped makes it structural instead:
+      changing theme cannot alter layout, because no layout value lives in the
+      file being replaced. A future contributor cannot break the rule here
+      without noticing they are doing it.
+
+      Permitted spacing values are ONLY those on the 4px grid below. Stage 5.1 §4:
+      "Anything else is a bug."
+    ============================================================================
+    -->
+
+    <!-- ==================== Typography (§3) ==================== -->
+
+    <!-- Two families, never a third. Segoe UI Variable is the Win11 native face and is
+         hinted for small sizes; Cascadia Mono is designed for code and disambiguates
+         0/O and 1/l, which matters when reading test values and hex. -->
+    <FontFamily x:Key="font.ui">Segoe UI Variable Text, Segoe UI, Inter</FontFamily>
+    <FontFamily x:Key="font.mono">Cascadia Mono, Consolas, Courier New</FontFamily>
+
+    <sys:Double x:Key="font.size.xs">11</sys:Double>
+    <sys:Double x:Key="font.size.sm">12</sys:Double>
+    <sys:Double x:Key="font.size.md">13</sys:Double>
+    <sys:Double x:Key="font.size.lg">15</sys:Double>
+    <sys:Double x:Key="font.size.xl">18</sys:Double>
+
+    <!-- 400 and 600 only. Lighter weights are illegible at 11-12px; heavier ones add
+         noise. Stage 5.1 §3. -->
+    <FontWeight x:Key="font.weight.regular">Normal</FontWeight>
+    <FontWeight x:Key="font.weight.semibold">SemiBold</FontWeight>
+
+    <!-- ==================== Spacing scale (§4) ==================== -->
+    <!-- 4px base grid. These eight values are the complete permitted set. -->
+
+    <sys:Double x:Key="space.2">2</sys:Double>
+    <sys:Double x:Key="space.4">4</sys:Double>
+    <sys:Double x:Key="space.8">8</sys:Double>
+    <sys:Double x:Key="space.12">12</sys:Double>
+    <sys:Double x:Key="space.16">16</sys:Double>
+    <sys:Double x:Key="space.24">24</sys:Double>
+    <sys:Double x:Key="space.32">32</sys:Double>
+    <sys:Double x:Key="space.48">48</sys:Double>
+
+    <!-- Composed paddings. XAML cannot do arithmetic, so the Thicknesses that components
+         actually need are named once here. Without these, every use site reconstructs
+         "8,4" by hand and the grid erodes one literal at a time. -->
+    <Thickness x:Key="padding.control">8,4</Thickness>
+    <Thickness x:Key="padding.panel">8</Thickness>
+    <Thickness x:Key="padding.editor">12</Thickness>
+    <Thickness x:Key="padding.dialog">16</Thickness>
+
+    <!-- ==================== Sizing rhythm (§4) ==================== -->
+    <!-- Density is a feature, not an oversight: 22px rows over an eight-hour session are
+         the difference between seeing 40 tests and 20 (Stage 5.1 §1). -->
+
+    <sys:Double x:Key="size.row.dense">22</sys:Double>
+    <sys:Double x:Key="size.row.comfortable">26</sys:Double>
+    <sys:Double x:Key="size.header.column">24</sys:Double>
+    <sys:Double x:Key="size.header.toolwindow">24</sys:Double>
+    <sys:Double x:Key="size.statusbar">24</sys:Double>
+    <sys:Double x:Key="size.tab">32</sys:Double>
+    <sys:Double x:Key="size.toolbar">36</sys:Double>
+    <sys:Double x:Key="size.control.compact">24</sys:Double>
+    <sys:Double x:Key="size.control.standard">28</sys:Double>
+    <sys:Double x:Key="size.button.primary">32</sys:Double>
+
+    <!-- Icon sizes. Nothing larger than 16 appears in chrome; 20 is reserved for empty
+         states. Stage 5.1 §1 rejects oversized icons outright. -->
+    <sys:Double x:Key="icon.inline">12</sys:Double>
+    <sys:Double x:Key="icon.tree">14</sys:Double>
+    <sys:Double x:Key="icon.toolbar">16</sys:Double>
+    <sys:Double x:Key="icon.empty">20</sys:Double>
+
+    <!-- ==================== Shape (§6) ==================== -->
+    <!-- Controls and badges get 3px. Panels, tabs, table rows and docked surfaces get
+         zero. No pill shapes anywhere - Stage 5.1 §1 rejects mobile-style controls. -->
+
+    <CornerRadius x:Key="radius.control">3</CornerRadius>
+    <CornerRadius x:Key="radius.panel">0</CornerRadius>
+    <CornerRadius x:Key="radius.badge">3</CornerRadius>
+
+    <!-- ==================== Motion (§14) ==================== -->
+    <!-- Exactly two durations, for the only two permitted transitions. Everything else -
+         bounce, slide-on-load, hover scale, animated icons - is banned by §1. Progress
+         indicators are continuous and need no duration token. -->
+
+    <Duration x:Key="motion.panel">0:0:0.12</Duration>
+    <Duration x:Key="motion.toast">0:0:0.15</Duration>
+
+</ResourceDictionary>

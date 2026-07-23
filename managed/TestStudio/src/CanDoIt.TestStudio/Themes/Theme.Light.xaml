@@ -1,0 +1,88 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+    mc:Ignorable="po">
+
+    <!--
+    ============================================================================
+      LIGHT THEME - shipped at parity with Dark, never as an afterthought
+      (Stage 5.1 §1). Values are Stage 5.1 §14, verbatim.
+
+      This file MUST define exactly the same key set as Theme.Dark.xaml. A key
+      present in one theme and missing from the other is a missing-resource
+      exception the first time that surface is shown in the wrong theme - which
+      typically means in front of a user, since dark is the default and light is
+      exercised less during development. DesignTokenTests asserts set equality
+      so that failure happens at build time instead.
+
+      OUTSTANDING: Stage 5.1 §18 records that these values were chosen from
+      contrast ratios rather than measured on hardware. Light themes fail
+      contrast more subtly than dark ones. The Phase 6 hardware pass may adjust
+      values here; it must not add or remove keys.
+    ============================================================================
+    -->
+
+    <!-- ==================== Surfaces & structure ==================== -->
+    <!-- The editor is the PUREST surface here, mirroring dark's use of the darkest:
+         in both themes the content surface takes the contrast extreme. -->
+
+    <SolidColorBrush x:Key="surface.editor"   Color="#FFFFFF" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.panel"    Color="#F4F6F8" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.chrome"   Color="#EBEEF2" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.raised"   Color="#FFFFFF" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.status"   Color="#E4E8ED" po:Freeze="True"/>
+    <SolidColorBrush x:Key="surface.readonly" Color="#F7FAFC" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="border.subtle"    Color="#DDE2E8" po:Freeze="True"/>
+    <SolidColorBrush x:Key="border.strong"    Color="#C2CAD3" po:Freeze="True"/>
+
+    <!-- ==================== Text ==================== -->
+    <!-- As in dark, text.primary avoids the contrast extreme (#1A1D21, not #000000)
+         for the same fatigue reason. -->
+
+    <SolidColorBrush x:Key="text.primary"     Color="#1A1D21" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.secondary"   Color="#4C555F" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.muted"       Color="#6F7A87" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.disabled"    Color="#A8B0BA" po:Freeze="True"/>
+    <SolidColorBrush x:Key="text.inverse"     Color="#FFFFFF" po:Freeze="True"/>
+
+    <!-- ==================== Brand & interaction ==================== -->
+    <!-- Brand is darker here than in dark theme: the same hue needs more depth to hold
+         4.5:1 against white. Identical role, different value - which is precisely the
+         only kind of difference permitted between themes. -->
+
+    <SolidColorBrush x:Key="brand.primary"    Color="#0B7FC0" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.hover"      Color="#0E93DD" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.pressed"    Color="#0A6A9F" po:Freeze="True"/>
+    <SolidColorBrush x:Key="brand.subtle"     Color="#DCEEFB" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="selection.active"   Color="#DCEEFB" po:Freeze="True"/>
+    <SolidColorBrush x:Key="selection.inactive" Color="#E4E8ED" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="hover.bg"         Color="#EDF1F5" po:Freeze="True"/>
+    <SolidColorBrush x:Key="focus.ring"       Color="#0969DA" po:Freeze="True"/>
+
+    <!-- ==================== Status ==================== -->
+    <!-- Same rule as dark: colour never carries meaning alone, and state.running is
+         brand blue rather than green. -->
+
+    <SolidColorBrush x:Key="state.success"    Color="#1A7F37" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.error"      Color="#CF222E" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.warning"    Color="#9A6700" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.info"       Color="#0969DA" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.running"    Color="#0B7FC0" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.neutral"    Color="#6F7A87" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="state.success.tint" Color="#1F1A7F37" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.error.tint"   Color="#1FCF222E" po:Freeze="True"/>
+    <SolidColorBrush x:Key="state.warning.tint" Color="#1F9A6700" po:Freeze="True"/>
+
+    <!-- Slim scrollbars. See the dark theme for the rationale; values are tuned for a light
+         ground so the thumb stays legible without darkening the page. -->
+    <SolidColorBrush x:Key="scrollbar.thumb"       Color="#C4CBD4" po:Freeze="True"/>
+    <SolidColorBrush x:Key="scrollbar.thumb.hover" Color="#A2ACB9" po:Freeze="True"/>
+    <SolidColorBrush x:Key="scrollbar.track"       Color="Transparent" po:Freeze="True"/>
+
+</ResourceDictionary>

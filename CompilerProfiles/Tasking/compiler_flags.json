@@ -1,0 +1,1204 @@
+{
+ "tool": "C compiler",
+ "toolExecutable": "ctc",
+ "optionCount": 86,
+ "flags": [
+  {
+   "flag": "--align",
+   "shortForm": null,
+   "parameter": "--align=value",
+   "allForms": [
+    "--align=value"
+   ],
+   "category": "Output",
+   "default": "--align=0",
+   "description": "By default (value 0) the C compiler aligns variables and functions to the minimum alignment required by the architecture. With this option you can increase this alignment for variables or functions. The value must be a power of two or 0. If you apply an alignment with a value lower than the default alignment of the variable of function, this has no effect on the alignment of the variable or function. The C compiler issues a warning in that case. When a function is inlined this option has no effect on the inlined code, the option is ignored.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--branch-target-align",
+   "shortForm": null,
+   "parameter": "--branch-target-align",
+   "allForms": [
+    "--branch-target-align"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "With this option you tell the compiler to generate branch target alignment for if statements depending on pragma assume_if hints. This option can be useful because cycle counts can be gained if the pre-fetch hardware unit fetches from an 8-byte aligned address. Of course, NOPs will be inserted before the alignment, so you must be sure that the jump to the aligned target address is taken much more frequently than the jump to the branch which includes the inserted NOPs (cycle count penalty). For more information see #pragma assume_if.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--cache",
+   "shortForm": null,
+   "parameter": "--cache[=directory]",
+   "allForms": [
+    "--cache[=directory]"
+   ],
+   "category": "Optimization",
+   "default": ". (current directory) Default in Eclipse: .cache directory under project directory",
+   "description": "This option enables a cache for output files in the specified directory. When the source code after preprocessing and relevant compiler options and the compiler version are the same as in a previous invocation, the previous result is copied to the output file. The cache only works when there is a single C input file and a single output file (no --mil-split). You can also enable the cache and specify the cache directory with the environment variable CTCCACHE. This option takes precedence over the environment variable.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--cert",
+   "shortForm": null,
+   "parameter": "--cert={all | name[-name],...}",
+   "allForms": [
+    "--cert={all | name[-name],...}"
+   ],
+   "category": "MISRA",
+   "default": "all",
+   "description": "With this option you can enable one or more checks for CERT C Secure Coding Standard recommendations/rules. When you omit the argument, all checks are enabled. name is the name of a CERT recommendation/rule, consisting of three letters and two digits. Specify only the three-letter mnemonic to select a whole category. For the list of names you can use, see Chapter 20, CERT C Secure Coding Standard. On the command line you can use --diag=cert to see a list of the available checks, or you can use a",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--check",
+   "shortForm": null,
+   "parameter": "--check",
+   "allForms": [
+    "--check"
+   ],
+   "category": "Misc",
+   "default": null,
+   "description": "With this option you can check the source code for syntax errors, without generating code. This saves time in developing your application because the code will not actually be compiled. The compiler reports any warnings and/or errors. This option is available on the command line only.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--code-core-association",
+   "shortForm": null,
+   "parameter": "--code-core-association=value",
+   "allForms": [
+    "--code-core-association=value",
+    "You can specify the following arguments:",
+    "clone       Multiple code instances, each executed by one core",
+    "privaten",
+    "One code instance executed by core n. n can be 0 .. 7, depending on the",
+    "share       available cores.",
+    "One code instance shared between cores."
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "If a TriCore derivative has multiple cores you can use this option to specify the default core associations for functions. This option is available for multi-core TriCore architectures only.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--code-section-alignment",
+   "shortForm": null,
+   "parameter": "--code-section-alignment=value",
+   "allForms": [
+    "--code-section-alignment=value"
+   ],
+   "category": "Output",
+   "default": "2",
+   "description": "By default the TriCore C compiler aligns code sections to the minimum alignment required by the architecture, which equals 2 bytes. With this option you can increase this alignment for code sections. The value must be a power of two and greater than or equal to 2. Absolute sections are not aligned.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--compact-max-size",
+   "shortForm": null,
+   "parameter": "--compact-max-size=value",
+   "allForms": [
+    "--compact-max-size=value"
+   ],
+   "category": "Optimization",
+   "default": "200",
+   "description": "This option is related to the compiler optimization --optimize=+compact (Code compaction or reverse inlining). Code compaction is the opposite of inlining functions: large sequences of code that occur more than once, are transformed into a function. This reduces code size (possibly at the cost of execution speed). However, in the process of finding sequences of matching instructions, compile time and compiler memory usage increase quadratically with the number of instructions considered for code compaction. With this",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--control-flow-info",
+   "shortForm": null,
+   "parameter": "--control-flow-info",
+   "allForms": [
+    "--control-flow-info"
+   ],
+   "category": "Debug",
+   "default": null,
+   "description": "With this option the compiler adds control flow information to the output file. The compiler generates a .debug_control_flow section which describes the basic blocks and their relations. This information can be used for code coverage analysis on optimized code.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--core",
+   "shortForm": null,
+   "parameter": "--core=core",
+   "allForms": [
+    "--core=core",
+    "You can specify the following core arguments:",
+    "tc1.8           TriCore 1.8 architecture, TriCore 1.8 instructions may be generated"
+   ],
+   "category": "Compile",
+   "default": "tc1.8",
+   "description": "With this option you specify the core architecture for a target processor for which you create your application. If you use Eclipse or the control program option --cpu, the TriCore toolset derives the core from the processor you selected. When the default core (tc1.8) is used, the macro __CORE_TC18__ is defined in the C source file.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--data-core-association",
+   "shortForm": null,
+   "parameter": "--data-core-association=value",
+   "allForms": [
+    "--data-core-association=value",
+    "You can specify the following arguments:",
+    "clone     Multiple data instances, each accessed by one core",
+    "privaten",
+    "One data instance accessed by core n. n can be 0 .. 7, depending on the",
+    "share     available cores.",
+    "One data instance shared between cores."
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "If a TriCore derivative has multiple cores you can use this option to specify the default core associations for data objects. This option is available for multi-core TriCore architectures only.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--data-section-alignment",
+   "shortForm": null,
+   "parameter": "--data-section-alignment=value",
+   "allForms": [
+    "--data-section-alignment=value"
+   ],
+   "category": "Output",
+   "default": "0",
+   "description": "By default the data sections data objects are allocated in do not require an alignment, because the data objects are individually aligned to the minimum alignment required by the architecture. With this option you can increase the data section alignment. The value must be a power of two. This option is only required to support backward compatible data section generation. Absolute sections are not aligned.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--debug-info",
+   "shortForm": "-g",
+   "parameter": "--debug-info[=suboption]",
+   "allForms": [
+    "--debug-info[=suboption]",
+    "-g[suboption]",
+    "You can set the following suboptions:",
+    "small    1|c                      Emit small set of debug information.",
+    "default  2|d                      Emit default symbolic debug information.",
+    "all      3|a                      Emit full symbolic debug information."
+   ],
+   "category": "Debug",
+   "default": "--debug-info=default Default (without suboptions): --debug-info=default",
+   "description": "With this option you tell the compiler to add directives to the output file for including symbolic information. This facilitates high level debugging but increases the size of the resulting assembler file (and thus the size of the object file). For the final application, compile your C files without debug information. If you do not specify this option, the compiler does not generate debug information. The DWARF debug format allows for a flexible approach as to how much symbolic information is included, as long as the structure is valid. Adding all possible DWARF data for a program is not practical. The",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--default-a0-size",
+   "shortForm": "-Z",
+   "parameter": "--default-a0-size[=threshold]",
+   "allForms": [
+    "--default-a0-size[=threshold]",
+    "-Z[threshold]"
+   ],
+   "category": "Output",
+   "default": "--default-a0-size=0",
+   "description": "With this option you can specify a threshold value for __a0 allocation. If you do not specify a memory qualifier such as __near or __far in the declaration of an object, the compiler chooses where to place the object based on the size of the object. First, the size of the object is checked against the near size threshold, according to the description of the --default-near-size (-N) option. If the size of the object is larger than the near size threshold, but smaller than or equal to the a0 size threshold, the object is allocated in __a0 memory. Larger objects, arrays and",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--default-a1-size",
+   "shortForm": "-Y",
+   "parameter": "--default-a1-size[=threshold]",
+   "allForms": [
+    "--default-a1-size[=threshold]",
+    "-Y[threshold]"
+   ],
+   "category": "Output",
+   "default": "--default-a1-size=0",
+   "description": "With this option you can specify a threshold value for __a1 allocation. If you do not specify a memory qualifier such as __near or __far in the declaration of a constant object, the compiler chooses where to place the constant object based on the size of the constant object. First, the size of the constant object is checked against the near size threshold, according to the description of the --default-near-size (-N) option. If the size of the constant object is larger than the near size threshold, but smaller than or equal to the a1 size threshold, the constant object is allocated in __a1 memory. Larger",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--default-near-size",
+   "shortForm": "-N",
+   "parameter": "--default-near-size[=threshold]",
+   "allForms": [
+    "--default-near-size[=threshold]",
+    "-N[threshold]"
+   ],
+   "category": "Output",
+   "default": "--default-near-size=8",
+   "description": "With this option you can specify a threshold value for __near allocation. If you do not specify __near or __far in the declaration of an object, the compiler chooses where to place the object. The compiler allocates objects smaller than or equal to the threshold in __near sections. Larger objects are allocated in __a0 or __far sections. If you omit a threshold value, all objects will be allocated __near, including arrays and string constants. Instead of this option you can also use #pragma default_near_size in the C source.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--define",
+   "shortForm": "-D",
+   "parameter": "--define=macro_name[=macro_definition]",
+   "allForms": [
+    "--define=macro_name[=macro_definition]",
+    "-Dmacro_name[=macro_definition]"
+   ],
+   "category": "Preprocessor",
+   "default": null,
+   "description": "With this option you can define a macro and specify it to the preprocessor. If you only specify a macro name (no macro definition), the macro expands as '1'. You can specify as many macros as you like. Simply use the Add button to add new macro definitions. On the command line, you can use the option --define (-D) multiple times. If the command line exceeds the limit of the operating system, you can define the macros in an option file which you then must specify to the compiler with the option --option-file (-f) file.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--dep-file",
+   "shortForm": null,
+   "parameter": "--dep-file[=file]",
+   "allForms": [
+    "--dep-file[=file]"
+   ],
+   "category": "Dependency",
+   "default": null,
+   "description": "With this option you tell the compiler to generate dependency lines that can be used in a Makefile. In contrast to the option --preprocess=+make, the dependency information will be generated in addition to the normal output file. By default, the information is written to a file with extension .d (one for every input file). When you specify a filename, all dependencies will be combined in the specified file.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--dep-format",
+   "shortForm": null,
+   "parameter": "--dep-format=format",
+   "allForms": [
+    "--dep-format=format",
+    "You can specify the following format arguments:",
+    "amk      amk format of dependency info",
+    "gnu      GNU format of dependency info"
+   ],
+   "category": "Dependency",
+   "default": "amk",
+   "description": "With this option you can override the format of the make dependencies file from TASKING amk (the default format) to GNU make. The format determines how names with spaces or other special characters are escaped. In the amk format such names are double quoted. In the GNU format special characters are escaped using a backslash.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--diag",
+   "shortForm": null,
+   "parameter": "--diag=[format:]{all | msg[-msg],...}",
+   "allForms": [
+    "--diag=[format:]{all | msg[-msg],...}",
+    "You can set the following output formats:",
+    "html  HTML output.",
+    "rtf   Rich Text Format.",
+    "text  ASCII text."
+   ],
+   "category": "Warning",
+   "default": "text",
+   "description": "With this option you can ask for an extended description of error messages in the format you choose. The output is directed to stdout (normally your screen) and in the format you specify. The compiler does not compile any files. You can specify the following formats: html, rtf or text (default). To create a file with the descriptions, you must redirect the output. With the suboption all, the descriptions of all error messages are given (except for the CERT checks). If you want the description of one or more selected error messages, you can specify the error message",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--error-file",
+   "shortForm": null,
+   "parameter": "--error-file[=file]",
+   "allForms": [
+    "--error-file[=file]"
+   ],
+   "category": "Warning",
+   "default": null,
+   "description": "With this option the compiler redirects diagnostic messages to a file. If you do not specify a filename, the error file will be named after the output file with extension .err.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--error-limit",
+   "shortForm": null,
+   "parameter": "--error-limit=number",
+   "allForms": [
+    "--error-limit=number"
+   ],
+   "category": "Warning",
+   "default": "42",
+   "description": "With this option you limit the number of error messages in one compiler run to the specified number. When the limit is exceeded, the compiler aborts with fatal error message F105. Warnings and informational messages are not included in the count. When 0 (zero) or a negative number is specified, the compiler emits all errors. Without this option the maximum number of errors is 42.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--fp-model",
+   "shortForm": null,
+   "parameter": "--fp-model=flags",
+   "allForms": [
+    "--fp-model=flags",
+    "You can set the following flags:",
+    "+/-contract                       c/C allow expression contraction",
+    "+/-fastlib                        l/L allow less precise library functions",
+    "+/-nonan                          n/N allow optimizations to ignore NaN/Inf",
+    "+/-rewrite                        r/R allow expression rewriting",
+    "+/-soft                           s/S use software floating-point library",
+    "+/-trap                           t/T support trapping on exceptions",
+    "+/-negzero                        z/Z ignore sign of -0.0",
+    "0  alias for --fp-model=CLNRStZ (strict)",
+    "1  alias for --fp-model=cLNRSTZ (precise)",
+    "2  alias for --fp-model=clnrSTz (fast double)"
+   ],
+   "category": "Runtime",
+   "default": "--fp-model=clnrSTz",
+   "description": "With this option you select the floating-point execution model. With --fp-model=+contract you allow the compiler to contract multiple float operations into a single operation, with different rounding results. A possible example is fused multiply-add. With --fp-model=-contract, the fused multiply-and-accumulate (FMA) operations are not generated. FMA operations are not supported by the IEEE-754 standard. The result of FMA operations is only rounded once at the end of the FMA.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--global-type-checking",
+   "shortForm": null,
+   "parameter": "--global-type-checking",
+   "allForms": [
+    "--global-type-checking"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "The C compiler already performs type checking within each module. Use this option when you want the linker to perform type checking between modules.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--help",
+   "shortForm": "-?",
+   "parameter": "--help[=item]",
+   "allForms": [
+    "--help[=item]",
+    "-?",
+    "You can specify the following arguments:",
+    "intrinsics      i  Show the list of intrinsic functions",
+    "options",
+    "pragmas         o  Show extended option descriptions",
+    "typedefs",
+    "p  Show the list of supported pragmas",
+    "t  Show the list of predefined typedefs"
+   ],
+   "category": "Misc",
+   "default": null,
+   "description": "Displays an overview of all command line options. With an argument you can specify which extended information is shown.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--immediate-in-code",
+   "shortForm": null,
+   "parameter": "--immediate-in-code",
+   "allForms": [
+    "--immediate-in-code"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "By default, the TriCore C compiler creates a data object to represent an immediate value of 32 or 64 bits, and loads this constant value directly into a register. With this option you can tell the compiler to encode the immediate values directly into the instructions, thus using less data, but more code. Actually when you use option --default-near-size with a value < 4, 32-bit constants will be encoded into instructions anyhow, when the value is >= 4 they will be located in neardata. When you use option --default-near-size with a value < 8, 64-bit constants will be located in fardata, when the value is >= 8",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--include-directory",
+   "shortForm": "-I",
+   "parameter": "--include-directory=path,...",
+   "allForms": [
+    "--include-directory=path,...",
+    "-Ipath,..."
+   ],
+   "category": "Preprocessor",
+   "default": null,
+   "description": "With this option you can specify the path where your include files are located. A relative path will be relative to the current directory, The order in which the compiler searches for include files is: 1. The pathname in the C source file and the directory of the C source (only for #include files that are enclosed in \"\") 2. The path that is specified with this option.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--include-file",
+   "shortForm": "-H",
+   "parameter": "--include-file=file,...",
+   "allForms": [
+    "--include-file=file,...",
+    "-Hfile,..."
+   ],
+   "category": "Preprocessor",
+   "default": null,
+   "description": "With this option you include one or more extra files at the beginning of each C source file, before other includes. This is the same as specifying #include \"file\" at the beginning of each of your C sources.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--indirect",
+   "shortForm": null,
+   "parameter": "--indirect",
+   "allForms": [
+    "--indirect"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option you tell the compiler to generate code for indirect function calling. Instead of this option you can also specify the following pragma in your C source: #pragma indirect Note that you can use the linker option --long-branch-veneers to resolve out-of-ranch function calls by the linker automatically. The linker generates a so-called veneer (a.k.a. trampoline) if the target of a 24-bit PC-relative call instruction is out-of-range. The call instruction is replaced by an absolute call to the veneer.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--indirect-runtime",
+   "shortForm": null,
+   "parameter": "--indirect-runtime",
+   "allForms": [
+    "--indirect-runtime"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option you tell the compiler to generate code for indirect calls to run-time functions. Use this option if you locate the entire run-time library in far memory. Instead of this option you can also specify the following pragma in your C source: #pragma indirect_runtime",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--inline",
+   "shortForm": null,
+   "parameter": "--inline",
+   "allForms": [
+    "--inline"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "With this option you instruct the compiler to inline calls to functions without the __noinline function qualifier whenever possible. This option has the same effect as a #pragma inline at the start of the source file. This option can be useful to increase the possibilities for code compaction (C compiler option --optimize=+compact).",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--inline-max-incr / --inline-max-size",
+   "shortForm": null,
+   "parameter": "--inline-max-incr=percentage (default: -1)",
+   "allForms": [
+    "--inline-max-incr=percentage (default: -1)",
+    "--inline-max-size=threshold (default: -1)"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "With these options you can control the automatic function inlining optimization process of the compiler. These options only have effect when you have enabled the inlining optimization (option --optimize=+inline or Optimize most). Regardless of the optimization process, the compiler always inlines all functions that have the function qualifier inline. With the option --inline-max-size you can specify the maximum size of functions that the compiler inlines",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--integer-enumeration",
+   "shortForm": null,
+   "parameter": "--integer-enumeration",
+   "allForms": [
+    "--integer-enumeration"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "Normally the compiler treats enumerated types as the smallest data type possible (char, short, int or long long). With this option the compiler always treats enum-types as int as defined in the ISO C99/C11/C17 standard.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--iso",
+   "shortForm": "-c",
+   "parameter": "--iso={90|99|11|17}",
+   "allForms": [
+    "--iso={90|99|11|17}",
+    "-c{90|99|11|17}"
+   ],
+   "category": "Compile",
+   "default": "--iso=17",
+   "description": "With this option you select the ISO C standard. C90 is also referred to as the \"ANSI C standard\". C99 refers to the ISO/IEC 9899:1999 (E) standard. C11 refers to the ISO/IEC 9899:2011 (E) standard. C17 refers to the ISO/IEC 9899:2018 (E) standard. C17 is the default.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--keep-output-files",
+   "shortForm": "-k",
+   "parameter": "--keep-output-files",
+   "allForms": [
+    "--keep-output-files",
+    "-k"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "If an error occurs during compilation, the resulting .src file may be incomplete or incorrect. With this option you keep the generated output file (.src) when an error occurs. By default the compiler removes the generated output file (.src) when an error occurs. This is useful when you use the make utility. If the erroneous files are not removed, the make utility may process corrupt files on a subsequent invocation. Use this option when you still want to inspect the generated assembly source. Even if it is incomplete or",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--language",
+   "shortForm": "-A",
+   "parameter": "--language=[flags]",
+   "allForms": [
+    "--language=[flags]",
+    "-A[flags]",
+    "You can set the following flags:",
+    "+/-gcc          g/G enable a number of gcc extensions",
+    "+/-kanji        k/K support for Shift JIS Kanji in strings",
+    "+/-longlong     l/L long long types in ISO C90 mode",
+    "+/-comments     p/P // comments in ISO C90 mode",
+    "+/-volatile     v/V don't optimize across volatile access",
+    "+/-strings      x/X relaxed const check for string literals"
+   ],
+   "category": "Compile",
+   "default": "-AGKlpVx Default (without flags): -AGKLPVX",
+   "description": "With this option you control the language extensions the compiler can accept. By default the TriCore compiler allows all language extensions, except for gcc extensions. The option --language (-A) without flags disables all language extensions. GNU C extensions The --language=+gcc (-Ag) option enables the following gcc language extensions: \ufffd The identifier __FUNCTION__ expands to the current function name.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--loop",
+   "shortForm": null,
+   "parameter": "--loop[=flags]",
+   "allForms": [
+    "--loop[=flags]",
+    "You can set the following flags:",
+    "+/-fusion          f/F Loop fusion optimization",
+    "+/-instructions    i/I Use loop body instruction threshold",
+    "+/-flatten         l/L Loop flattening optimization",
+    "+/-size            s/S Use loop body size threshold",
+    "+/-time            t/T Use loop body cycle threshold",
+    "+/-value           v/V Use alignment value or memory default"
+   ],
+   "category": "Optimization",
+   "default": "--loop=filstV",
+   "description": "With this option you control loop optimizations of the compiler. Loop fusion optimization With --loop=+fusion you tell the compiler to fuse loops when the loop transformations optimization is enabled (--optimize=+loop). This means that the compiler optimizes loops into one loop when possible.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--loop-alignment",
+   "shortForm": null,
+   "parameter": "--loop-alignment=alignment",
+   "allForms": [
+    "--loop-alignment=alignment"
+   ],
+   "category": "Optimization",
+   "default": "32",
+   "description": "Specify the alignment loop bodies will get when the loop alignment optimization is used. When a loop body is properly aligned, the number of fetches required to retrieve the loop body, can be reduced significantly. By default the compiler uses the best alignment, which is overruled when --loop=+value is enabled. The loops will get the alignment specified with this option. This alignment can be either 4 bytes, 8 bytes, 16 bytes or 32 bytes. The default alignment value is 32 bytes, because this is equal to a 256-bit fetch line. Loops are only aligned if the align-loop optimization is enabled and the tradeoff is set to speed",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--loop-cycle-threshold",
+   "shortForm": null,
+   "parameter": "--loop-cycle-threshold=value",
+   "allForms": [
+    "--loop-cycle-threshold=value"
+   ],
+   "category": "Optimization",
+   "default": "25",
+   "description": "When --optimize=+align-loop and --loop=+time are enabled and a loop body has an estimated cycle count that is smaller than this threshold it is optimized for alignment.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--loop-instruction-threshold",
+   "shortForm": null,
+   "parameter": "--loop-instruction-threshold=value",
+   "allForms": [
+    "--loop-instruction-threshold=value"
+   ],
+   "category": "Optimization",
+   "default": "25",
+   "description": "When --optimize=+align-loop and --loop=+instructions are enabled and a loop body has an instruction that is smaller than this threshold it is optimized for alignment.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--loop-size-threshold",
+   "shortForm": null,
+   "parameter": "--loop-size-threshold=value",
+   "allForms": [
+    "--loop-size-threshold=value"
+   ],
+   "category": "Optimization",
+   "default": "75",
+   "description": "When --optimize=+align-loop and --loop=+size are enabled and a loop body has a size in bytes that is smaller than this threshold it is optimized for alignment.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--make-target",
+   "shortForm": null,
+   "parameter": "--make-target=name",
+   "allForms": [
+    "--make-target=name"
+   ],
+   "category": "Dependency",
+   "default": null,
+   "description": "With this option you can overrule the default target name in the make dependencies generated by the options --preprocess=+make (-Em) and --dep-file. The default target name is the basename of the input file, with extension .o.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--max-call-depth",
+   "shortForm": null,
+   "parameter": "--max-call-depth=value",
+   "allForms": [
+    "--max-call-depth=value"
+   ],
+   "category": "Optimization",
+   "default": "-1",
+   "description": "This option is related to the compiler optimization --optimize=+compact (Code compaction or reverse inlining). Code compaction is the opposite of inlining functions: large sequences of code that occur more than once, are transformed into a function. This reduces code size (possibly at the cost of execution speed). During code compaction it is possible that the compiler generates nested calls. This may cause the program to run out of its stack. To prevent stack overflow caused by too deeply nested function calls, you",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--mil / --mil-split",
+   "shortForm": null,
+   "parameter": "--mil",
+   "allForms": [
+    "--mil",
+    "--mil-split[=file,...]"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With option --mil the C compiler skips the code generator phase and writes the optimized intermediate representation (MIL) to a file with the suffix .mil. The C compiler accepts .mil files as input files on the command line. Option --mil-split does the same as option --mil, but in addition, the C compiler splits the MIL representation and writes it to separate files with suffix .ms. One file is written for each input file or MIL library specified on the command line. The .ms files are only updated on a change. The C compiler accepts .ms files as",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--misrac",
+   "shortForm": null,
+   "parameter": "--misrac={all | nr[-nr]},...",
+   "allForms": [
+    "--misrac={all | nr[-nr]},..."
+   ],
+   "category": "MISRA",
+   "default": null,
+   "description": "With this option you specify to the compiler which MISRA C rules must be checked. With the option --misrac=all the compiler checks for all supported MISRA C rules.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--misrac-advisory-warnings / --misrac-required-warnings",
+   "shortForm": null,
+   "parameter": "--misrac-advisory-warnings",
+   "allForms": [
+    "--misrac-advisory-warnings",
+    "--misrac-required-warnings",
+    "--misrac-mandatory-warnings"
+   ],
+   "category": "MISRA",
+   "default": null,
+   "description": "Normally, if an advisory rule, required rule or mandatory rule is violated, the compiler generates an error. As a consequence, no output file is generated. With this option, the compiler generates a warning instead of an error.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--misrac-version",
+   "shortForm": null,
+   "parameter": "--misrac-version={1998|2004|2012}",
+   "allForms": [
+    "--misrac-version={1998|2004|2012}"
+   ],
+   "category": "MISRA",
+   "default": "2004",
+   "description": "MISRA C rules exist in three versions: MISRA C:1998, MISRA C:2004 and MISRA C:2012. By default, the C source is checked against the MISRA C:2004 rules. With this option you can select which version to use.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--no-align-interrupt-stack",
+   "shortForm": null,
+   "parameter": "--no-align-interrupt-stack",
+   "allForms": [
+    "--no-align-interrupt-stack"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "By default, prologues emitted for non-leaf interrupt handlers align the stack to 8 bytes. With this option you can disable this behavior if it is known that no fcall instructions or other potential causes of misalignment are present. The code compaction optimization generates fcall.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--no-clear",
+   "shortForm": null,
+   "parameter": "--no-clear",
+   "allForms": [
+    "--no-clear"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "Normally uninitialized global/static variables are cleared at program startup. With this option you tell the compiler to generate code to prevent uninitialized global/static variables from being cleared at program startup. This option applies to constant as well as non-constant variables.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--no-rtlib-calls",
+   "shortForm": null,
+   "parameter": "--no-rtlib-calls",
+   "allForms": [
+    "--no-rtlib-calls"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option the compiler will prefer inline code over a run-time library call whenever possible, regardless of optimization and size/speed tradeoff options. However, sometimes a run-time library call is unavoidable. In that case the compiler issues a warning message: W594: run-time library call to \"<rtfunc>\" If warnings remain, there will be code sections for these functions in your application. You may decide if and where these code sections shall be located. To get rid of such calls completely, you need to modify",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--no-stdinc",
+   "shortForm": null,
+   "parameter": "--no-stdinc",
+   "allForms": [
+    "--no-stdinc"
+   ],
+   "category": "Preprocessor",
+   "default": null,
+   "description": "With this option you tell the compiler not to look in the default include directory relative to the installation directory, when searching for include files. This way the compiler only searches in the include file search paths you specified.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--no-strict-aliasing",
+   "shortForm": null,
+   "parameter": "--no-strict-aliasing",
+   "allForms": [
+    "--no-strict-aliasing"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option you can disable optimizations based on one type of undefined behavior. With this option the compiler will not use type information to prove that two memory accesses cannot alias. This prevents certain classes of optimizations that rely on the absence of this kind of undefined behavior.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--no-strict-overflow",
+   "shortForm": null,
+   "parameter": "--no-strict-overflow",
+   "allForms": [
+    "--no-strict-overflow"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "By default the C compiler can perform optimizations based on the assumption that signed integer overflow does not occur in the application. In the ISO C standard the behavior on integer overflow is undefined. With this option you tell the compiler to disable such optimizations and the compiler will treat overflow of signed integers as wraparound in two's complement.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--no-warnings",
+   "shortForm": "-w",
+   "parameter": "--no-warnings[=number[-number],...]",
+   "allForms": [
+    "--no-warnings[=number[-number],...]",
+    "-w[number[-number],...]"
+   ],
+   "category": "Warning",
+   "default": null,
+   "description": "With this option you can suppresses all warning messages or specific warning messages. On the command line this option works as follows: \ufffd If you do not specify this option, all warnings are reported. \ufffd If you specify this option but without numbers, all warnings are suppressed. \ufffd If you specify this option with a number or a range, only the specified warnings are suppressed. You can specify the option --no-warnings=number multiple times.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--object-comment",
+   "shortForm": null,
+   "parameter": "--object-comment=comment",
+   "allForms": [
+    "--object-comment=comment"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "With this option the compiler generates a .comment section at the end of the assembly file. The section contains the comment specified with this option. After assembling, this text is included in the .o object and .elf files. Place the comment between double quotes. Instead of this option you can also specify the following pragma in your C source: #pragma object_comment comment",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--optimize",
+   "shortForm": "-O",
+   "parameter": "--optimize[=flags]",
+   "allForms": [
+    "--optimize[=flags]",
+    "-Oflags",
+    "You can set the following flags:",
+    "+/-coalesce    a/A           Coalescer: remove unnecessary moves",
+    "+/-ipro        b/B           Interprocedural register optimizations",
+    "+/-cse         c/C           Common subexpression elimination",
+    "+/-expression  e/E           Expression simplification",
+    "+/-flow        f/F           Control flow simplification",
+    "+/-glo         g/G           Generic assembly code optimizations",
+    "+/-inline      i/I           Automatic function inlining",
+    "+/-schedule    k/K           Instruction scheduler",
+    "+/-loop        l/L           Loop transformations",
+    "+/-simd        m/M           Perform SIMD optimizations",
+    "+/-align-loop  n/N           Align loop bodies",
+    "+/-forward     o/O           Forward store",
+    "+/-propagate   p/P           Constant propagation",
+    "+/-compact     r/R           Code compaction (reverse inlining)",
+    "+/-subscript   s/S           Subscript strength reduction",
+    "+/-unroll      u/U           Unroll small loops",
+    "+/-ifconvert   v/V           Convert IF statements using predicates",
+    "+/-pipeline    w/W           Software pipelining",
+    "+/-peephole    y/Y           Peephole optimizations",
+    "Use the following options for predefined sets of flags:",
+    "--optimize=0   -O0 No optimization",
+    "Alias for -OaBCEFGIKLMNOPRSUVWY",
+    "No optimizations are performed except for the coalescer (to allow better debug information). The compiler",
+    "tries to achieve an optimal resemblance between source code and produced code. Expressions are",
+    "evaluated in the same order as written in the source code, associative and commutative properties are",
+    "not used.",
+    "--optimize=1           -O1 Optimize",
+    "Alias for -OabCefgIKLMNOPRSUVWy",
+    "Enables optimizations that do not affect the debug ability of the source code. Use this level when you",
+    "encounter problems during debugging your source code with optimization level 2.",
+    "--optimize=2           -O2 Optimize more (default)",
+    "Alias for -OabcefgIklMnoprsUvwy",
+    "Enables more optimizations to reduce code size and/or execution time. This is the default optimization",
+    "level.",
+    "--optimize=3           -O3 Optimize most",
+    "Alias for -Oabcefgiklmnoprsuvwy",
+    "This is the highest optimization level. Use this level to decrease execution time to meet your real-time",
+    "requirements."
+   ],
+   "category": "Optimization",
+   "default": "--optimize=2",
+   "description": "With this option you can control the level of optimization. If you do not use this option, the default optimization level is Optimize more (option --optimize=2 or --optimize). When you use this option to specify a set of optimizations, you can overrule these settings in your C source file with #pragma optimize flag / #pragma endoptimize. In addition to the option --optimize, you can specify the option --tradeoff (-t). With this option you specify whether the used optimizations should optimize for more speed (regardless of code size) or for smaller",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--option-file",
+   "shortForm": "-f",
+   "parameter": "--option-file=file,...",
+   "allForms": [
+    "--option-file=file,...",
+    "-f file,..."
+   ],
+   "category": "Misc",
+   "default": null,
+   "description": "This option is primarily intended for command line use. Instead of typing all options on the command line, you can create an option file which contains all options and flags you want to specify. With this option you specify the option file to the compiler. Use an option file when the command line would exceed the limits of the operating system, or just to store options and save typing. You can specify the option --option-file multiple times.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--output",
+   "shortForm": "-o",
+   "parameter": "--output=file",
+   "allForms": [
+    "--output=file",
+    "-o file"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "With this option you can specify another filename for the output file of the compiler. Without this option the basename of the C source file is used with extension .src.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--pic",
+   "shortForm": null,
+   "parameter": "--pic[=Ax/Ay|A12]",
+   "allForms": [
+    "--pic[=Ax/Ay|A12]",
+    "Valid base registers for Ax/Ay are: A0, A1, A8, A9"
+   ],
+   "category": "Output",
+   "default": "--pic=A8/A9",
+   "description": "With this option the compiler generates position independent code that does not use absolute references to code internal to the PIM (position independent module) or data addresses local to the PIM. There are two modes of PIM generation: \ufffd --pic=A12 follows the extension to the TriCore EABI guidelines for Position Independent Code and Data; the generated code uses table-based address calculations with register A12 pointing to the descriptor table of the PIM. The C compiler defines the macro __PIC__ as 12.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--preprocess",
+   "shortForm": "-E",
+   "parameter": "--preprocess[=flags]",
+   "allForms": [
+    "--preprocess[=flags]",
+    "-E[flags]",
+    "You can set the following flags:",
+    "+/-comments                  c/C  keep comments",
+    "+/-includes                  i/I  generate a list of included source files",
+    "+/-list                      l/L  generate a list of macro definitions",
+    "+/-make                      m/M  generate dependencies for make",
+    "+/-noline                    p/P  strip #line source position information",
+    "+/-token-separation          t/T  insert a space between adjacent tokens (if needed)"
+   ],
+   "category": "Preprocessor",
+   "default": "-ECILMPT",
+   "description": "With this option you tell the compiler to preprocess the C source. Under Eclipse the compiler sends the preprocessed output to the file name.pre (where name is the name of the C source file to compile). Eclipse also compiles the C source. On the command line, the compiler sends the preprocessed file to stdout. To capture the information in a file, specify an output file with the option --output. With --preprocess=+comments you tell the preprocessor to keep the comments from the C source file",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--profile",
+   "shortForm": "-p",
+   "parameter": "--profile[=flag,...]",
+   "allForms": [
+    "--profile[=flag,...]",
+    "-p[flags]",
+    "Use the following option for a predefined set of flags:",
+    "--profile=g      -pg Profiling with call graph and function timers.",
+    "Alias for: -pBcFStI",
+    "You can set the following flags:",
+    "+/-block         b/B block counters",
+    "+/-callgraph     c/C call graph",
+    "+/-function      f/F function counters",
+    "+/-interrupt     i/I exclude interrupt time",
+    "+/-static        s/S static profile generation",
+    "+/-time          t/T function timers"
+   ],
+   "category": "Runtime",
+   "default": "-pBCFSTI Default (without flags): -pBCfSTI",
+   "description": "Profiling is the process of collecting statistical data about a running application. With these data you can analyze which functions are called, how often they are called and what their execution time is. Several methods of profiling exist. One method is code instrumentation which adds code to your application that takes care of the profiling process when the application is executed. Another method is static profiling. For an extensive description of profiling refer to Chapter 12, Profiling. You can obtain the following profiling data (see flags above):",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--relax-compact-name-check",
+   "shortForm": null,
+   "parameter": "--relax-compact-name-check",
+   "allForms": [
+    "--relax-compact-name-check"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "With code compaction (reverse inlining), chunks of code that can occur more than once in different functions, are transformed into another function. By default, the compiler only performs code compaction on sections that have the same section type prefix, core association and name given by the section renaming pragma or option. Chunks of code that are part of functions with a different core association or section rename suffix are not taken into account. With this option the compiler does not perform this section name check, but performs code compaction whenever possible.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--relax-overlay-name-check",
+   "shortForm": null,
+   "parameter": "--relax-overlay-name-check",
+   "allForms": [
+    "--relax-overlay-name-check"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "This option relaxes the overlaying of romdata for internal constants, string literals and compound literals. Romdata for internals are overlaid when equal. By default, the compiler only performs overlaying on equal romdata for internals that have the same memory space, core association and section rename suffix. With this option the compiler does not perform this overlay name check, but performs overlaying whenever possible.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--rename-sections",
+   "shortForm": "-R",
+   "parameter": "--rename-sections[=name]",
+   "allForms": [
+    "--rename-sections[=name]",
+    "-R[name]"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "The compiler defaults to a section naming convention, using a prefix indicating the section type, the module name and a symbol name: section_type_prefix.module_name.symbol_name For example, .text.module_name.symbol_name for code sections. In case a module must be loaded at a fixed address, or a data section needs a special place in memory, you can use this option to generate different section names (section_type_prefix.name where name",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--runtime",
+   "shortForm": "-r",
+   "parameter": "--runtime[=flag,...]",
+   "allForms": [
+    "--runtime[=flag,...]",
+    "-r[flags]",
+    "You can set the following flags:",
+    "+/-bounds        b/B         bounds checking",
+    "+/-case          c/C         report unhandled case in a switch",
+    "+/-malloc        m/M         malloc consistency checks",
+    "+/-stack         s/S         check for stack overflow"
+   ],
+   "category": "Runtime",
+   "default": "-rbcms",
+   "description": "This option controls a number of run-time checks to detect errors during program execution. Some of these checks require additional code to be inserted in the generated code, and may therefore slow down the program execution. The following checks are available: Bounds checking Every pointer update and dereference will be checked to detect out-of-bounds accesses, null pointers and uninitialized automatic pointer variables. This check will increase the code size and slow down the",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--section-anchors",
+   "shortForm": null,
+   "parameter": "--section-anchors",
+   "allForms": [
+    "--section-anchors"
+   ],
+   "category": "Optimization",
+   "default": null,
+   "description": "With this option, variables defined in the current translation unit are accessed using offsets from a common anchor symbol in situations where doing so is profitable for code size. This option is a code size optimization. It can make a difference for example when you have code that uses a lot of __far variables. The anchor symbol is one of the global variables that is picked by the compiler.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--section-name-with-module",
+   "shortForm": null,
+   "parameter": "--section-name-with-module",
+   "allForms": [
+    "--section-name-with-module"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "Normally, when you use an option or pragma to influence section naming, the module name is not included. With this option you tell the compiler to include the module name in the section name. Instead of this option you can use the following pragma: #pragma section_name_with_module",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--section-name-with-symbol",
+   "shortForm": null,
+   "parameter": "--section-name-with-symbol",
+   "allForms": [
+    "--section-name-with-symbol"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "Normally, when you use an option or pragma to influence section naming, the symbol name is not included. With this option you tell the compiler to include the symbol name in the section name. Instead of this option you can use the following pragma: #pragma section_name_with_symbol",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--sfr-access-instruction",
+   "shortForm": null,
+   "parameter": "--sfr-access-instruction=flag,...",
+   "allForms": [
+    "--sfr-access-instruction=flag,...",
+    "You can set the following flags:",
+    "+/-stt  s/S allow use of ST.T instruction for SFR addresses"
+   ],
+   "category": "Output",
+   "default": "--sfr-access-instruction=-stt",
+   "description": "With this option you control whether certain instructions can be used to access an SFR in segment 15. Note that intrinsic functions that are explicitly designed to generate a particular instruction will not be affected by this option. ST.T instruction When you use the s flag or +stt the compiler is allowed to generate the ST.T instruction for SFR addresses. By default, the compiler does not generate the ST.T instruction for SFR addresses. This is to avoid",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--signed-bitfields",
+   "shortForm": null,
+   "parameter": "--signed-bitfields",
+   "allForms": [
+    "--signed-bitfields"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "For bit-fields it depends on the implementation whether a plain int is treated as signed int or unsigned int. By default an int bit-field is treated as unsigned int. This offers the best performance. With this option you tell the compiler to treat int bit-fields as signed int. In this case, you can still add the keyword unsigned to treat a particular int bit-field as unsigned.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--silicon-bug",
+   "shortForm": null,
+   "parameter": "--silicon-bug=arg,...",
+   "allForms": [
+    "--silicon-bug=arg,...",
+    "You can give one or more of the following arguments:",
+    "all-tc49xa             All TriCore TC49xA workarounds",
+    "cpu-tc141              Workaround for CPU_TC.141"
+   ],
+   "category": "Runtime",
+   "default": null,
+   "description": "With this option you specify for which hardware problems the compiler should generate workarounds. Please refer to Chapter 19, CPU Problem Bypasses and Checks for more information about the individual problems and workarounds. Instead of this option you can use the following pragma: #pragma CPU_functional_problem For example:",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--source",
+   "shortForm": "-s",
+   "parameter": "--source",
+   "allForms": [
+    "--source",
+    "-s"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "With this option you tell the compiler to merge C source code with generated assembly code in the output file. The C source lines are included as comments.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--static",
+   "shortForm": null,
+   "parameter": "--static",
+   "allForms": [
+    "--static"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option, the compiler treats external definitions at file scope (except for main) as if they were declared static. As a result, unused functions will be eliminated, and the alias checking algorithm assumes that objects with static storage cannot be referenced from functions outside the current module. This option only makes sense when you specify all modules of an application on the command line. To overrule this option for a specific function or variable, you can use the export attribute. For example, when a variable is accessed from assembly:",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--stdout",
+   "shortForm": "-n",
+   "parameter": "--stdout",
+   "allForms": [
+    "--stdout",
+    "-n"
+   ],
+   "category": "Output",
+   "default": null,
+   "description": "With this option you tell the compiler to send the output to stdout (usually your screen). No files are created. This option is for example useful to quickly inspect the output or to redirect the output to other tools.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--switch",
+   "shortForm": null,
+   "parameter": "--switch==arg",
+   "allForms": [
+    "--switch==arg",
+    "You can give one of the following arguments:",
+    "auto                    Choose most optimal code",
+    "jumptab                 Generate jump tables",
+    "linear                  Use linear jump chain code",
+    "lookup                  Generate lookup tables"
+   ],
+   "category": "Output",
+   "default": "--switch=auto",
+   "description": "With this option you tell the compiler which code must be generated for a switch statement: a jump chain (linear switch), a jump table or a lookup table. By default, the compiler will automatically choose the most efficient switch implementation based on code and data size and execution speed. Instead of this option you can use the following pragma: #pragma switch arg",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--tradeoff",
+   "shortForm": "-t",
+   "parameter": "--tradeoff={0|1|2|3|4}",
+   "allForms": [
+    "--tradeoff={0|1|2|3|4}",
+    "-t{0|1|2|3|4}"
+   ],
+   "category": "Optimization",
+   "default": "--tradeoff=4",
+   "description": "If the compiler uses certain optimizations (option --optimize), you can use this option to specify whether the used optimizations should optimize for more speed (regardless of code size) or for smaller code size (regardless of speed). By default the compiler optimizes for code size (--tradeoff=4). If you have not specified the option --optimize, the compiler uses the default Optimize more optimization. In this case it is still useful to specify a trade-off level.",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--uchar",
+   "shortForm": "-u",
+   "parameter": "--uchar",
+   "allForms": [
+    "--uchar",
+    "-u"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "By default char is the same as specifying signed char. With this option char is the same as unsigned char. Note that this option can cause conflicts when you use it in combination with MIL linking. With MIL linking some extra strict type checking is done that can cause building to fail in a way that is unforeseen and difficult to understand. For example, when you use option --mil in combination with option --uchar and you link the MIL library, you might get the following error:",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--undefine",
+   "shortForm": "-U",
+   "parameter": "--undefine=macro_name",
+   "allForms": [
+    "--undefine=macro_name",
+    "-Umacro_name"
+   ],
+   "category": "Preprocessor",
+   "default": null,
+   "description": "With this option you can undefine an earlier defined macro as with #undef. This option is for example useful to undefine predefined macros. The following predefined ISO C standard macros cannot be undefined: __FILE__     current source filename __LINE__     current source line number (int type) __TIME__     hh:mm:ss",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--undefined-macro",
+   "shortForm": null,
+   "parameter": "--undefined-macro",
+   "allForms": [
+    "--undefined-macro"
+   ],
+   "category": "Warning",
+   "default": null,
+   "description": "With this option you tell the compiler to issue warning W598 when an undefined macro is replaced by zero in an #if condition.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--unroll-factor",
+   "shortForm": null,
+   "parameter": "--unroll-factor=value",
+   "allForms": [
+    "--unroll-factor=value"
+   ],
+   "category": "Optimization",
+   "default": "--unroll-factor=-1",
+   "description": "With the loop unrolling optimization, short loops are eliminated by replacing them with a number of copies to reduce the number of branches. With this option you specify how many times eligible loops should be unrolled. When the unroll factor is -1 (default), small loops are unrolled automatically if the loop unrolling optimization (--optimize=+unroll / -Ou) is enabled and the optimization trade-off is set for speed (--tradeoff=0 / -t0)). Instead of this option you can use the following pragmas:",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--user-mode",
+   "shortForm": null,
+   "parameter": "--user-mode=mode",
+   "allForms": [
+    "--user-mode=mode",
+    "You can specify the following mode arguments:",
+    "hypervisor         Hypervisor mode",
+    "kernel             Kernel/Supervisor mode",
+    "user-0             User-0 unprivileged mode",
+    "user-1             User-1 privileged mode"
+   ],
+   "category": "Compile",
+   "default": "--user-mode=kernel",
+   "description": "With this option you specify the mode (I/O privilege mode) the TriCore runs in: User-0, User-1, Kernel/Supervisor or Hypervisor. The availability of some instructions depends on this mode. Most instructions run in all modes. Instructions that are used only in a certain mode and intrinsics accepted only in a certain mode are listed in the following table. An error is generated if an intrinsic is used in an inappropriate mode. Instructions       Intrinsics                                        --user-mode values required",
+   "requiredForUnitTesting": true
+  },
+  {
+   "flag": "--verbose",
+   "shortForm": "-v",
+   "parameter": "--verbose",
+   "allForms": [
+    "--verbose",
+    "-v"
+   ],
+   "category": "Misc",
+   "default": null,
+   "description": "With this option you put the C compiler in verbose mode. With this option the C compiler can generate additional informational diagnostics when available. For example, when code is generated to circumvent functional problems in the processor.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--version",
+   "shortForm": "-V",
+   "parameter": "--version",
+   "allForms": [
+    "--version",
+    "-V"
+   ],
+   "category": "Misc",
+   "default": null,
+   "description": "Display version information. The compiler ignores all other options or input files.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--virtualization",
+   "shortForm": null,
+   "parameter": "--virtualization",
+   "allForms": [
+    "--virtualization"
+   ],
+   "category": "Compile",
+   "default": null,
+   "description": "With this option you tell the compiler that multiple Virtual Machines (VMs) are present. It defines how the compiler works with interrupt vector tables. The compiler assigns ISRs to VMs (specified by the qualifier __vm) and generates sections with a VM number in the section name. There will be an interrupt vector table for each VM per core.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--warning-level",
+   "shortForm": "-W",
+   "parameter": "--warning-level=level",
+   "allForms": [
+    "--warning-level=level",
+    "-Wlevel"
+   ],
+   "category": "Warning",
+   "default": "warning level 1",
+   "description": "With this option you can control the amount of warnings that are enabled by default. Possible levels are 1 and 2, a higher level enables more warnings. For warnings with a level higher than 1, the warning message descriptions produced by the --diag option show the warning level (level x) after the warning number. Warnings without a (level x) indication are level 1 warnings.",
+   "requiredForUnitTesting": false
+  },
+  {
+   "flag": "--warnings-as-errors",
+   "shortForm": null,
+   "parameter": "--warnings-as-errors[=number[-number],...]",
+   "allForms": [
+    "--warnings-as-errors[=number[-number],...]"
+   ],
+   "category": "Warning",
+   "default": null,
+   "description": "If the compiler encounters an error, it stops compiling. When you use this option without arguments, you tell the compiler to treat all warnings not suppressed by option --no-warnings (or #pragma warning) as errors. This means that the exit status of the compiler will be non-zero after one or more compiler warnings. As a consequence, the compiler now also stops after encountering a warning. You can limit this option to specific warnings by specifying a comma-separated list of warning numbers or ranges. In this case, this option takes precedence over option --no-warnings (and #pragma warning).",
+   "requiredForUnitTesting": true
+  }
+ ]
+}

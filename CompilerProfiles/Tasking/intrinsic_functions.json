@@ -1,0 +1,186 @@
+{
+  "description": "Intrinsic (built-in) functions of the TASKING TriCore C compiler. All begin with '__'. The compiler inlines a corresponding TriCore instruction (no real function call/definition exists in any library for most of these). For CAN Do It: because there is no linkable object for an intrinsic, when compiling test harnesses WITH the TASKING compiler the intrinsics resolve natively; when compiling/running on a HOST compiler (GCC/Clang) they are UNDEFINED and MUST be provided as stub/emulation functions. 'stubRequired'=true means a host build needs a definition. 'replacementStrategy' describes how to emulate.",
+  "globalNotes": [
+    "Intrinsics are recognized by the compiler and expanded inline; they are not declared in a normal header you can redirect (except the __builtin_* library ones and macro-based ones like __getbit/__putbit).",
+    "Use `ctc --help=intrinsics` to list them from the tool.",
+    "Many intrinsics have alignment or immediate-operand constraints (noted per entry).",
+    "For HOST unit testing, CAN Do It should ship an 'intrinsics emulation header/library' that provides C implementations of every intrinsic used by the code under test.",
+    "FP min/max and several FP conversions require an FPU and --fp-model=-trap (non-trapping)."
+  ],
+  "categories": {
+    "minMax": {
+      "requires": "float/double variants require FPU and --fp-model=-trap",
+      "intrinsics": [
+        {"prototype": "int __min(int, int);", "purpose": "Minimum of two ints", "stubRequired": true, "replacementStrategy": "return a<b?a:b;"},
+        {"prototype": "short __mins(short, short);", "purpose": "Minimum of two shorts", "stubRequired": true, "replacementStrategy": "min of shorts"},
+        {"prototype": "unsigned int __minu(unsigned int, unsigned int);", "purpose": "Minimum of two unsigned ints", "stubRequired": true, "replacementStrategy": "unsigned min"},
+        {"prototype": "int __max(int, int);", "purpose": "Maximum of two ints", "stubRequired": true, "replacementStrategy": "return a>b?a:b;"},
+        {"prototype": "short __maxs(short, short);", "purpose": "Maximum of two shorts", "stubRequired": true, "replacementStrategy": "max of shorts"},
+        {"prototype": "unsigned int __maxu(unsigned int, unsigned int);", "purpose": "Maximum of two unsigned ints", "stubRequired": true, "replacementStrategy": "unsigned max"},
+        {"prototype": "float __minf(float, float);", "purpose": "Minimum of two floats", "stubRequired": true, "replacementStrategy": "fminf"},
+        {"prototype": "double __mindf(double, double);", "purpose": "Minimum of two doubles", "stubRequired": true, "replacementStrategy": "fmin"},
+        {"prototype": "float __maxf(float, float);", "purpose": "Maximum of two floats", "stubRequired": true, "replacementStrategy": "fmaxf"},
+        {"prototype": "double __maxdf(double, double);", "purpose": "Maximum of two doubles", "stubRequired": true, "replacementStrategy": "fmax"}
+      ]
+    },
+    "fractionalArithmetic": {
+      "note": "Fractional type is fully supported so these are rarely needed except __mulfractlong. Provided for compatibility.",
+      "intrinsics": [
+        {"prototype": "long __mulfractlong(__fract, long);", "purpose": "Integer part of (__fract * long)", "stubRequired": true, "replacementStrategy": "fixed-point multiply, take integer part"},
+        {"prototype": "__sfract __round16(__fract);", "purpose": "Convert __fract to __sfract (rounding)", "stubRequired": true, "replacementStrategy": "round Q31 to Q15"},
+        {"prototype": "__fract __getfract(__laccum);", "purpose": "Convert __laccum to __fract", "stubRequired": true, "replacementStrategy": "saturate accum to fract"},
+        {"prototype": "short __clssf(__sfract);", "purpose": "Count redundant sign bits (vs bit15) of __sfract", "stubRequired": true, "replacementStrategy": "count leading sign bits"},
+        {"prototype": "__sfract __shasfracts(__sfract, int);", "purpose": "Arithmetic shift of __sfract", "stubRequired": true, "replacementStrategy": "saturating shift"},
+        {"prototype": "__fract __shafracts(__fract, int);", "purpose": "Arithmetic shift of __fract", "stubRequired": true, "replacementStrategy": "saturating shift"},
+        {"prototype": "__laccum __shaaccum(__laccum, int);", "purpose": "Arithmetic shift of __laccum", "stubRequired": true, "replacementStrategy": "saturating shift"},
+        {"prototype": "__sfract __mac_sf(__sfract a, __sfract b, __sfract c);", "purpose": "Multiply-add: a + b*c", "stubRequired": true, "replacementStrategy": "saturating a+b*c"},
+        {"prototype": "__sfract __mac_r_sf(__sfract, __sfract, __sfract);", "purpose": "Multiply-add with rounding", "stubRequired": true, "replacementStrategy": "rounded saturating a+b*c"},
+        {"prototype": "__sfract __u16_to_sfract(unsigned short);", "purpose": "u16 -> __sfract", "stubRequired": true, "replacementStrategy": "scale"},
+        {"prototype": "__sfract __s16_to_sfract(signed short);", "purpose": "s16 -> __sfract", "stubRequired": true, "replacementStrategy": "scale"},
+        {"prototype": "unsigned short __sfract_to_u16(__sfract);", "purpose": "__sfract -> u16", "stubRequired": true, "replacementStrategy": "scale"},
+        {"prototype": "signed short __sfract_to_s16(__sfract);", "purpose": "__sfract -> s16", "stubRequired": true, "replacementStrategy": "scale"}
+      ]
+    },
+    "packedDataType": {
+      "note": "Initialize / extract / insert / abs / min / polynomial-multiply on __packb/__packhw/__pack2hw. Full list is large; representative + families given.",
+      "intrinsics": [
+        {"prototype": "__packb __initpackbl(long);", "purpose": "Init __packb from a long", "stubRequired": true, "replacementStrategy": "bit-copy 4 bytes"},
+        {"prototype": "__packb __initpackb(int,int,int,int);", "purpose": "Init __packb from 4 ints", "stubRequired": true, "replacementStrategy": "pack 4 bytes"},
+        {"prototype": "unsigned __packb __initupackb(unsigned,unsigned,unsigned,unsigned);", "purpose": "unsigned variant", "stubRequired": true, "replacementStrategy": "pack 4 bytes"},
+        {"prototype": "__packhw __initpackhwl(long);", "purpose": "Init __packhw from long", "stubRequired": true, "replacementStrategy": "bit-copy"},
+        {"prototype": "__packhw __initpackhw(short,short);", "purpose": "Init __packhw from 2 shorts", "stubRequired": true, "replacementStrategy": "pack 2 halfwords"},
+        {"prototype": "unsigned __packhw __initupackhw(unsigned short,unsigned short);", "purpose": "unsigned variant", "stubRequired": true, "replacementStrategy": "pack 2 halfwords"},
+        {"prototype": "__pack2hw __initpack2hw(short,short,short,short);", "purpose": "Init __pack2hw from 4 shorts", "stubRequired": true, "replacementStrategy": "pack 4 halfwords"},
+        {"prototype": "unsigned __pack2hw __initupack2hw(unsigned short,unsigned short,unsigned short,unsigned short);", "purpose": "unsigned variant", "stubRequired": true, "replacementStrategy": "pack 4 halfwords"},
+        {"prototype": "__pack2hw __initpack2hwll(long long);", "purpose": "Init __pack2hw from long long", "stubRequired": true, "replacementStrategy": "bit-copy 8 bytes"},
+        {"prototype": "char __extractbyte1..4(__packb); unsigned char __extractubyte1..4(unsigned __packb);", "purpose": "Extract byte lane 1..4 (signed/unsigned)", "stubRequired": true, "replacementStrategy": "return lane N"},
+        {"prototype": "short __extracthw1..2(__packhw); unsigned short __extractuhw1..2(unsigned __packhw);", "purpose": "Extract halfword lane (signed/unsigned)", "stubRequired": true, "replacementStrategy": "return lane N"},
+        {"prototype": "short __extract2hw1..4(__pack2hw); unsigned short __extractu2hw1..4(unsigned __pack2hw);", "purpose": "Extract halfword lane 1..4 of __pack2hw", "stubRequired": true, "replacementStrategy": "return lane N"},
+        {"prototype": "volatile char __getbyte1..4(__packb*); ... __getubyteN(...); __gethwN(__packhw*); __get2hwN(__pack2hw*);", "purpose": "Extract lane via pointer (volatile)", "stubRequired": true, "replacementStrategy": "load lane N from *p"},
+        {"prototype": "__packb __insertbyte1..4(__packb, char); unsigned variants; __inserthw1..2; __insert2hw1..4;", "purpose": "Insert lane, returning new packed value", "stubRequired": true, "replacementStrategy": "set lane N, return"},
+        {"prototype": "void __setbyte1..4(__packb*, char); void __sethw1..2(__packhw*, short); void __set2hw1..4(__pack2hw*, short); + unsigned variants", "purpose": "Insert lane via pointer", "stubRequired": true, "replacementStrategy": "store lane N into *p"},
+        {"prototype": "__packb __absb(__packb); __packhw __absh(__packhw); __sat __packhw __abssh(__sat __packhw);", "purpose": "Per-lane absolute value (last with saturation)", "stubRequired": true, "replacementStrategy": "per-lane abs"},
+        {"prototype": "__packb __minb(__packb,__packb); unsigned __packb __minbu(...); __packhw __minh(...); unsigned __packhw __minhu(...);", "purpose": "Per-lane minimum", "stubRequired": true, "replacementStrategy": "per-lane min"},
+        {"prototype": "unsigned __pack2hw __mulpb(unsigned __packb, unsigned __packb);", "purpose": "Carry-less (polynomial) multiply of two __packb -> four halfwords", "stubRequired": true, "replacementStrategy": "carry-less multiply per lane"}
+      ]
+    },
+    "interruptHandling": {
+      "intrinsics": [
+        {"prototype": "volatile void __enable(void);", "purpose": "Enable interrupts (ENABLE instr)", "stubRequired": true, "replacementStrategy": "no-op on host (or set an emulated flag)"},
+        {"prototype": "volatile void __disable(void);", "purpose": "Disable interrupts (DISABLE)", "stubRequired": true, "replacementStrategy": "no-op / clear emulated flag"},
+        {"prototype": "volatile int __disable_and_save(void);", "purpose": "Disable interrupts, return previous state", "stubRequired": true, "replacementStrategy": "return emulated state, then disable"},
+        {"prototype": "volatile void __restore(int);", "purpose": "Restore interrupt state", "stubRequired": true, "replacementStrategy": "set emulated state"},
+        {"prototype": "unsigned int __get_tin(void);", "purpose": "Get Trap Identification Number (from d15)", "stubRequired": true, "replacementStrategy": "return test-injected TIN value"},
+        {"prototype": "volatile void __bisr(const unsigned int);", "purpose": "Set CPU priority [0..255] and enable interrupts (BISR)", "stubRequired": true, "replacementStrategy": "no-op / record priority"},
+        {"prototype": "volatile void __syscall(int);", "purpose": "Call a system-call function number", "stubRequired": true, "replacementStrategy": "route to emulated trap6 handler"},
+        {"prototype": "volatile void __hvcall(const int);", "purpose": "Initiate class-0 hypervisor trap with TIN [0..511]", "stubRequired": true, "replacementStrategy": "route to emulated hv handler"}
+      ]
+    },
+    "singleAssemblyInstruction": {
+      "intrinsics": [
+        {"prototype": "volatile void __debug(void);", "purpose": "DEBUG instruction", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __dsync(void);", "purpose": "DSYNC (data sync)", "stubRequired": true, "replacementStrategy": "no-op / memory barrier"},
+        {"prototype": "volatile void __isync(void);", "purpose": "ISYNC (instr sync)", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __lsync(void);", "purpose": "LSYNC", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __svlcx(void);", "purpose": "SVLCX (save lower context)", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __rslcx(void);", "purpose": "RSLCX (restore lower context)", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __rstv(void);", "purpose": "RSTV (reset overflow bits)", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __nop(void);", "purpose": "NOP", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __ldmst(unsigned int* address, unsigned int mask, unsigned int value);", "purpose": "LDMST atomic load-modify-store (address word-aligned)", "stubRequired": true, "replacementStrategy": "*address = (*address & ~mask) | (value & mask);"},
+        {"prototype": "volatile unsigned int __swap(unsigned int* place, unsigned int value);", "purpose": "SWAP (place word-aligned)", "stubRequired": true, "replacementStrategy": "old=*place; *place=value; return old;"},
+        {"prototype": "volatile void __trapinv(void);", "purpose": "TRAPINV", "stubRequired": true, "replacementStrategy": "no-op"},
+        {"prototype": "volatile void __trapsv(void);", "purpose": "TRAPSV", "stubRequired": true, "replacementStrategy": "no-op"}
+      ]
+    },
+    "registerHandling": {
+      "intrinsics": [
+        {"prototype": "volatile int __mfcr(int csfr);", "purpose": "Move contents of Core SFR to a data register", "stubRequired": true, "replacementStrategy": "return emulated CSFR[csfr]"},
+        {"prototype": "volatile void __mtcr(int csfr, int val);", "purpose": "Move data register to CSFR + ISYNC", "stubRequired": true, "replacementStrategy": "emulated CSFR[csfr]=val"},
+        {"prototype": "volatile long long __mfdcr(int csfr);", "purpose": "Move double CSFR (csfr, csfr+4) to register", "stubRequired": true, "replacementStrategy": "return emulated 64-bit CSFR"},
+        {"prototype": "volatile void __mtdcr(int csfr, long long val);", "purpose": "Move register to double CSFR + ISYNC", "stubRequired": true, "replacementStrategy": "emulated 64-bit CSFR set"},
+        {"prototype": "int __clz(int);", "purpose": "Count leading zeros", "stubRequired": true, "replacementStrategy": "__builtin_clz or manual"},
+        {"prototype": "int __clo(int);", "purpose": "Count leading ones", "stubRequired": true, "replacementStrategy": "count leading ones"},
+        {"prototype": "int __cls(int);", "purpose": "Count redundant sign bits (vs bit31)", "stubRequired": true, "replacementStrategy": "count leading sign bits"},
+        {"prototype": "signed char __satb(int); unsigned char __satbu(int); short __sath(int); unsigned short __sathu(int);", "purpose": "Saturate to byte/halfword (signed/unsigned)", "stubRequired": true, "replacementStrategy": "clamp to type range"},
+        {"prototype": "int __abs(int); int __abss(int);", "purpose": "Absolute (plain / saturating)", "stubRequired": true, "replacementStrategy": "abs / saturating abs (INT_MIN->INT_MAX)"},
+        {"prototype": "float __fabsf(float); double __fabs(double);", "purpose": "FP absolute", "stubRequired": true, "replacementStrategy": "fabsf/fabs"},
+        {"prototype": "int __parity(int);", "purpose": "Parity", "stubRequired": true, "replacementStrategy": "__builtin_parity"},
+        {"prototype": "float __qseedf(float); double __qseeddf(double);", "purpose": "Inverse-sqrt seed (QSEED.F/DF). Requires FPU+non-trap", "stubRequired": true, "replacementStrategy": "approximate 1/sqrt seed"},
+        {"prototype": "float __maddf(float,float,float); double __madddf(double,double,double);", "purpose": "a + b*c (FMA-like)", "stubRequired": true, "replacementStrategy": "a+b*c (or fmaf/fma)"},
+        {"prototype": "float __msubf(float,float,float); double __msubdf(double,double,double);", "purpose": "a - b*c", "stubRequired": true, "replacementStrategy": "a-b*c"},
+        {"prototype": "int __ftoin(float); int __dftoin(double);", "purpose": "FP -> nearest integer", "stubRequired": true, "replacementStrategy": "lrintf/lrint (round-to-nearest)"},
+        {"prototype": "int __dftoi(double); unsigned int __dftou(double); long long __dftol(double); unsigned long long __dftoul(double);", "purpose": "double -> int/uint/i64/u64 using PSW.RM rounding mode", "stubRequired": true, "replacementStrategy": "cast with configured rounding mode"},
+        {"prototype": "void __set_sp(void*);", "purpose": "Set stack pointer register A10", "stubRequired": true, "replacementStrategy": "no-op on host (or track emulated SP)"},
+        {"prototype": "void* __get_sp(void);", "purpose": "Get stack pointer register A10", "stubRequired": true, "replacementStrategy": "return &local / emulated SP"}
+      ]
+    },
+    "bitfieldAndBits": {
+      "intrinsics": [
+        {"prototype": "int __extr(int value, int pos, int width);", "purpose": "Extract signed bit-field [pos, pos+width)", "stubRequired": true, "replacementStrategy": "sign-extended field extract"},
+        {"prototype": "unsigned int __extru(int value, int pos, int width);", "purpose": "Extract unsigned bit-field", "stubRequired": true, "replacementStrategy": "(value>>pos)&((1u<<width)-1)"},
+        {"prototype": "int __insert(int trg, int src, int pos, int width);", "purpose": "Insert width bits of src into trg at pos", "stubRequired": true, "replacementStrategy": "mask/insert"},
+        {"prototype": "int __ins(int trg, int trgbit, int src, int srcbit);", "purpose": "Replace trgbit of trg with srcbit of src", "stubRequired": true, "replacementStrategy": "bit copy"},
+        {"prototype": "int __insn(int trg, int trgbit, int src, int srcbit);", "purpose": "Replace trgbit with inverse of srcbit", "stubRequired": true, "replacementStrategy": "inverted bit copy"},
+        {"prototype": "void __imaskldmst(int* address, int value, int bitoffset, int bits);", "purpose": "Atomic load-modify-store of a bit-field (IMASK+LDMST). All operands word-aligned; bits must be constant", "stubRequired": true, "replacementStrategy": "atomic masked write of 'bits' bits at bitoffset"},
+        {"prototype": "void __putbit(int value, int* address, int bitoffset);", "purpose": "Store a single bit (macro over __imaskldmst). Word-aligned", "stubRequired": true, "replacementStrategy": "macro: __imaskldmst(address,value,bitoffset,1)", "note": "Implemented as a macro; may be redirected via header."},
+        {"prototype": "unsigned int __getbit(int* address, int bitoffset);", "purpose": "Load a single bit (macro over __extru)", "stubRequired": true, "replacementStrategy": "macro: __extru(*address,bitoffset,1)", "note": "Implemented as a macro; may be redirected via header."},
+        {"prototype": "void __stt(unsigned char* address, int bitoffset, _Bool value);", "purpose": "Store a constant single bit (ST.T). Constant operands", "stubRequired": true, "replacementStrategy": "set/clear one bit"}
+      ]
+    },
+    "builtinLibrary": {
+      "note": "Built-in versions of library functions. Header defines a macro mapping the function to the intrinsic. With --tradeoff 0 the compiler inlines; higher values call the library function. Force the library call with #undef or (name)(args).",
+      "intrinsics": [
+        {"prototype": "void* __builtin_memcpy(void* dest, void* src, __size_t n);", "purpose": "memcpy (inline at tradeoff 0)", "stubRequired": false, "replacementStrategy": "standard memcpy exists in library; intrinsic maps to it"},
+        {"prototype": "void* __builtin_memset(void* s, int c, __size_t n);", "purpose": "memset", "stubRequired": false, "replacementStrategy": "standard memset"},
+        {"prototype": "char* __builtin_strcpy(char* dest, const char* src);", "purpose": "strcpy", "stubRequired": false, "replacementStrategy": "standard strcpy"}
+      ]
+    },
+    "atomicC11": {
+      "note": "C11 atomic operations. type is generic. memory_order per <stdatomic.h>.",
+      "intrinsics": [
+        {"prototype": "volatile void __c11_atomic_init(volatile _Atomic type* obj, type value);", "purpose": "Initialize atomic object", "stubRequired": true, "replacementStrategy": "*obj = value; (host atomics)"},
+        {"prototype": "volatile void __c11_atomic_thread_fence(memory_order order);", "purpose": "Thread fence", "stubRequired": true, "replacementStrategy": "atomic_thread_fence"},
+        {"prototype": "volatile void __c11_atomic_signal_fence(memory_order order);", "purpose": "Signal fence", "stubRequired": true, "replacementStrategy": "atomic_signal_fence"},
+        {"prototype": "volatile _Bool __c11_atomic_is_lock_free(volatile _Atomic type* obj);", "purpose": "Lock-free query", "stubRequired": true, "replacementStrategy": "atomic_is_lock_free"},
+        {"prototype": "volatile void __c11_atomic_store(volatile _Atomic type* obj, type desired, memory_order order);", "purpose": "Atomic store", "stubRequired": true, "replacementStrategy": "atomic_store_explicit"},
+        {"prototype": "volatile type __c11_atomic_load(volatile _Atomic type* obj, memory_order order);", "purpose": "Atomic load", "stubRequired": true, "replacementStrategy": "atomic_load_explicit"},
+        {"prototype": "volatile type __c11_atomic_exchange(volatile _Atomic type* obj, type desired, memory_order order);", "purpose": "Atomic exchange", "stubRequired": true, "replacementStrategy": "atomic_exchange_explicit"},
+        {"prototype": "volatile _Bool __c11_atomic_compare_exchange_strong/weak(volatile _Atomic type* obj, type* expected, type desired, memory_order success, memory_order failure);", "purpose": "Compare-exchange", "stubRequired": true, "replacementStrategy": "atomic_compare_exchange_*_explicit"},
+        {"prototype": "volatile type __c11_atomic_fetch_KEY(volatile _Atomic type* obj, type operand, memory_order order);", "purpose": "fetch-add/sub/or/xor/and", "stubRequired": true, "replacementStrategy": "atomic_fetch_KEY_explicit (KEY in {add,sub,or,xor,and})"},
+        {"prototype": "volatile _Bool __c11_atomic_flag_test_and_set(volatile atomic_flag* obj, memory_order order);", "purpose": "atomic_flag test-and-set", "stubRequired": true, "replacementStrategy": "atomic_flag_test_and_set_explicit"},
+        {"prototype": "volatile void __c11_atomic_flag_clear(volatile atomic_flag* obj, memory_order order);", "purpose": "atomic_flag clear", "stubRequired": true, "replacementStrategy": "atomic_flag_clear_explicit"}
+      ]
+    },
+    "miscellaneous": {
+      "intrinsics": [
+        {"prototype": "int __mulsc(int a, int b, int offset);", "purpose": "Multiply to 64-bit intermediate, extract bits [63-offset : 31-offset] back to 32 bits", "stubRequired": true, "replacementStrategy": "(int)(((long long)a*b) >> (31-offset))"},
+        {"prototype": "volatile void __cacheawi(unsigned char* p); __cacheiwi(...); __cacheawi_bo_post_inc(...); + many *vm variants", "purpose": "Cache writeback/invalidate by address/index; *vm variants require --core=tc1.8 + --user-mode=hypervisor", "stubRequired": true, "replacementStrategy": "no-op on host (cache not modeled)"},
+        {"prototype": "volatile unsigned int __swapmskw(unsigned int* memory, unsigned int value, unsigned int mask);", "purpose": "Swap under mask (word-aligned)", "stubRequired": true, "replacementStrategy": "old=*memory; *memory=(*memory&~mask)|(value&mask); return old;"},
+        {"prototype": "volatile unsigned int __cmpswapw(unsigned int* memory, unsigned int value, unsigned int compare);", "purpose": "Compare-and-swap (word-aligned)", "stubRequired": true, "replacementStrategy": "if(*memory==compare)*memory=value; return old;"},
+        {"prototype": "unsigned int __crc32(unsigned int b, unsigned int a);", "purpose": "CRC32 of a with inverse of b (crc32b.w)", "stubRequired": true, "replacementStrategy": "software CRC32"},
+        {"prototype": "unsigned int __crc32b(unsigned int b, unsigned int a);", "purpose": "CRC of 8 bits of a with seed b", "stubRequired": true, "replacementStrategy": "software CRC step"},
+        {"prototype": "unsigned int __crc32bw(unsigned int b, unsigned int a);", "purpose": "CRC of 4 bytes big-endian (alias of __crc32)", "stubRequired": true, "replacementStrategy": "software CRC"},
+        {"prototype": "unsigned int __crc32lw(unsigned int b, unsigned int a);", "purpose": "CRC of 4 bytes little-endian", "stubRequired": true, "replacementStrategy": "software CRC"},
+        {"prototype": "unsigned int __crcn(unsigned int d, unsigned int a, unsigned int b);", "purpose": "User-defined CRC (width 1..16) per parameter word a; seed d; data b", "stubRequired": true, "replacementStrategy": "parametric software CRC (see bit-field layout of a in manual)"},
+        {"prototype": "unsigned int __shuffle(unsigned int a, int const9);", "purpose": "Shuffle bytes of a per const9 (SHUFFLE when const9 immediate; else __rt_shuffle call)", "stubRequired": true, "replacementStrategy": "reorder bytes per 2-bit select fields; bit8 reverses bits"},
+        {"prototype": "unsigned int __popcntw(unsigned int a);", "purpose": "Population count (POPCNT.W)", "stubRequired": true, "replacementStrategy": "__builtin_popcount"},
+        {"prototype": "void* __lha(unsigned int off18);", "purpose": "Compute effective address EA={off18[17:0],14'b0} (LHA)", "stubRequired": true, "replacementStrategy": "(void*)(off18<<14)"},
+        {"prototype": "void volatile __wait(void);", "purpose": "Suspend until next interrupt/async trap (WAIT)", "stubRequired": true, "replacementStrategy": "no-op on host"},
+        {"prototype": "__circ void* __initcirc(void* buf, unsigned short bufsize, unsigned short byteindex);", "purpose": "Initialize a circular pointer at run-time", "stubRequired": true, "replacementStrategy": "construct emulated circular pointer struct"},
+        {"prototype": "unsigned int __rol(unsigned int operand, unsigned int count);", "purpose": "Rotate left", "stubRequired": true, "replacementStrategy": "(v<<c)|(v>>(32-c))"},
+        {"prototype": "unsigned int __ror(unsigned int operand, unsigned int count);", "purpose": "Rotate right", "stubRequired": true, "replacementStrategy": "(v>>c)|(v<<(32-c))"},
+        {"prototype": "volatile void __fesetround(int round);", "purpose": "Set FP rounding direction (UPDFL). round in FE_TONEAREST/UPWARD/DOWNWARD/TOWARDZERO", "stubRequired": true, "replacementStrategy": "fesetround"}
+      ]
+    },
+    "compilerLibraryInternal": {
+      "note": "Intrinsics used internally by the compiler/libraries; not intended for end users.",
+      "intrinsics": [
+        {"prototype": "void* volatile __alloc(__size_t size);", "purpose": "Internal allocation for variable-length arrays. Returns NULL on failure", "stubRequired": true, "replacementStrategy": "malloc"},
+        {"prototype": "void* __dotdotdot__(void);", "purpose": "Variable-argument '...' operator used by va_start; returns stack offset to varargs", "stubRequired": true, "replacementStrategy": "host va_start machinery"},
+        {"prototype": "volatile void __free(void* p);", "purpose": "Deallocate memory from __alloc", "stubRequired": true, "replacementStrategy": "free"},
+        {"prototype": "__codeptr __get_return_address(void);", "purpose": "Used by profiling (--profile); returns function return address", "stubRequired": true, "replacementStrategy": "__builtin_return_address(0)"},
+        {"prototype": "_Float16 __f_ftohp(float); float __f_hptof(_Float16);", "purpose": "Runtime float<->_Float16 conversion (when no HW support)", "stubRequired": true, "replacementStrategy": "IEEE binary16 conversion"}
+      ]
+    }
+  }
+}

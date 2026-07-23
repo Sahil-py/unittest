@@ -1,0 +1,109 @@
+{
+  "description": "Memory/space qualifiers and core-association qualifiers for the TASKING TriCore compiler. These control WHERE an object/function is placed and which addressing mode is used; they are NOT part of the object's type. CAN Do It parser handling: recognize the tokens, attach placement metadata to the symbol, and (for host unit testing) generally treat them as ordinary storage. Pointers are ALWAYS 32-bit regardless of qualifier.",
+  "generalRules": [
+    "Memory qualifiers are related to the object being defined; they influence location, not type.",
+    "They CANNOT be used in typedefs, type casts, or for members of a struct/union.",
+    "They CANNOT be used for function return values.",
+    "Usage of the variable is without a storage specifier (the qualifier is on the definition only).",
+    "If you do not specify __near or __far, the compiler chooses placement based on object size and --default-near-size / --default-a0-size / --default-a1-size thresholds.",
+    "It is illegal to mix ROM and RAM data in the same __aN group (linker error).",
+    "Pointers are always 32-bit; therefore assigning between __near*/__far* pointers is allowed.",
+    "Functions are by default allocated in ROM (omit the qualifier)."
+  ],
+  "dataMemoryQualifiers": [
+    {
+      "qualifier": "__near",
+      "purpose": "Near data, direct addressing. Located within the first 16 KiB of each 256 MB block. Faster access code.",
+      "location": "First 16 KiB of a 256 MB block",
+      "maxObjectSize": "16 KiB",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["neardata (.zdata)", "nearrom (.zrodata)", "nearbss (.zbss)", "nearnoclear (.zbss)"],
+      "memoryModel": "small/near absolute addressing",
+      "parserHandling": "Placement hint. Ignore for host functional testing. Controlled by --default-near-size (-N), #pragma default_near_size.",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__far",
+      "purpose": "Far data, indirect addressing (no absolute addressing mode). Anywhere in memory, no size limit.",
+      "location": "Anywhere",
+      "maxObjectSize": "no limit",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["fardata (.data)", "farrom (.rodata)", "farbss (.bss)", "farnoclear (.bss)"],
+      "memoryModel": "far/indirect addressing",
+      "parserHandling": "Placement hint. Ignore for host functional testing.",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__a0",
+      "purpose": "Data accessed via sign-extended 16-bit offset from address register A0 (system global register).",
+      "location": "Sign-extended 16-bit offset from A0",
+      "maxObjectSize": "64 KiB",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["a0data (.data_a0)", "a0rom (.rodata_a0)", "a0bss (.bss_a0)"],
+      "memoryModel": "A0-relative",
+      "parserHandling": "Placement hint. ROM and RAM cannot be mixed in the a0 group. Controlled by --default-a0-size (-Z). If no A0 base is provided the linker uses lowest available memory.",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__a1",
+      "purpose": "Data accessed via sign-extended 16-bit offset from address register A1. Often used for constant (ROM) data.",
+      "location": "Sign-extended 16-bit offset from A1",
+      "maxObjectSize": "64 KiB",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["a1data (.data_a1)", "a1rom (.rodata_a1)", "a1bss (.bss_a1)"],
+      "memoryModel": "A1-relative",
+      "parserHandling": "Placement hint. Controlled by --default-a1-size (-Y).",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__a8",
+      "purpose": "Data accessed via sign-extended 16-bit offset from address register A8 (system global).",
+      "location": "Sign-extended 16-bit offset from A8",
+      "maxObjectSize": "64 KiB",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["a8data (.data_a8)", "a8rom (.rodata_a8)", "a8bss (.bss_a8)"],
+      "memoryModel": "A8-relative",
+      "parserHandling": "Placement hint.",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__a9",
+      "purpose": "Data accessed via sign-extended 16-bit offset from address register A9 (system global).",
+      "location": "Sign-extended 16-bit offset from A9",
+      "maxObjectSize": "64 KiB",
+      "pointerSizeBits": 32,
+      "sectionTypes": ["a9data (.data_a9)", "a9rom (.rodata_a9)", "a9bss (.bss_a9)"],
+      "memoryModel": "A9-relative",
+      "parserHandling": "Placement hint.",
+      "unitTestingCanIgnore": true
+    },
+    {
+      "qualifier": "__mcsram",
+      "purpose": "Reference external MCS RAM data from the TriCore. Only external variables, only 32-bit types. Gets linker prefix _lc_t_. Prefix var name with core_ to target a specific MCS core.",
+      "location": "MCS core RAM (cross-core)",
+      "maxObjectSize": "32-bit only",
+      "pointerSizeBits": 32,
+      "sectionTypes": [],
+      "memoryModel": "cross-core reference",
+      "parserHandling": "extern-only. NOT supported by C++ compiler. For host testing, stub as an ordinary extern 32-bit variable.",
+      "unitTestingCanIgnore": true
+    }
+  ],
+  "coreAssociationQualifiers": {
+    "description": "Multi-core only. Determine whether code/data is shared, private to a core, or cloned per core. Set section-name prefixes (.share/.privaten/.clone) and scratchpad allocation. Also settable via #pragma code_core_association / data_core_association or options --code-core-association / --data-core-association (default: share).",
+    "qualifiers": [
+      {"qualifier": "__share", "meaning": "Accessible/executable by all cores; one shared instance in global memory (or via mirror page when in core-local RAM).", "instances": "one", "allocation": "Global RAM (data) / PFLASH (code)"},
+      {"qualifier": "__privaten", "meaning": "Private to core n (n=0..7 depending on derivative). One instance in core-n local RAM.", "instances": "one", "allocation": "Core n local RAM preferred", "note": "Family __private0.. __private7. Illegal for a cloned function to call a private function."},
+      {"qualifier": "__clone", "meaning": "Cloned to local scratchpad of each binary-compatible core; each core treats its copy as private.", "instances": "multiple (one per core, at identical addresses)", "allocation": "Core-local RAM"}
+    ],
+    "addressingCombination": "Qualify cloned/private data as __near for efficiency. Data in scratchpad of core N is __near for core N but must be __far for other cores (via mirror pages). Shared data in scratchpad is accessed via __far even by its own core.",
+    "cppSupport": "__share/__privaten/__clone are NOT supported by the C++ compiler.",
+    "restrictions": ["Run-time bounds data (section 'bounds'), profiling data ('*__prof_'), and __func__ are always share.", "Sections renamed with attribute section get no core association (share)."],
+    "unitTestingCanIgnore": true
+  },
+  "absolutePlacement": {
+    "keyword": "__at(address)",
+    "description": "Place a global object/function at an absolute 32-bit linear address (creates an absolute section with the DEFAULT section name). See keywords.json / examples.",
+    "restrictions": ["constant address expression only", "globals/functions only (no params/autos/struct-members/externs)", "absolute variables cannot overlap"]
+  }
+}

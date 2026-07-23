@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VIEWMODELS - all presentation logic, zero WPF.
+
+    NOTE A DELIBERATE IMPROVEMENT ON STAGE 6 §2, which specified
+    net8.0-windows with UseWPF=false. Plain net8.0 is STRICTLY STRONGER:
+
+      * System.Windows.Input.ICommand lives in System.ObjectModel in modern .NET,
+        not WindowsBase - so ViewModels get ICommand and INotifyPropertyChanged
+        with no WPF reference at all.
+      * WPF REQUIRES net8.0-windows. Targeting net8.0 therefore makes referencing
+        PresentationFramework impossible rather than merely discouraged.
+
+    Commandment 1 ("no ViewModel references a View") stops being a rule anyone can
+    break by accident: the target framework refuses it. Same intent as Stage 6,
+    enforced by the compiler instead of by review.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CanDoIt.TestStudio.ViewModels</RootNamespace>
+    <AssemblyName>CanDoIt.TestStudio.ViewModels</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Source-generated observables and commands. Chosen over Prism/ReactiveUI because it
+         adds no framework concepts and no lock-in: it is a source generator plus two base
+         types. It targets netstandard2.0, so it does not drag WPF in and the net8.0 target
+         above still holds. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <!-- Logging ABSTRACTIONS only (ILogger), not a provider. The open command reports
+         failures to the log; the concrete provider is wired in the app layer. No WPF. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CanDoIt.TestStudio.Core\CanDoIt.TestStudio.Core.csproj" />
+  </ItemGroup>
+
+</Project>
